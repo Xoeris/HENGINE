@@ -1,0 +1,109 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <XoerisSingleFileProps>$([MSBuild]::GetPathOfFileAbove('Xoeris.SingleFile.props', '$(MSBuildThisFileDirectory)'))</XoerisSingleFileProps>
+  </PropertyGroup>
+  <Import Project="$(XoerisSingleFileProps)" Condition="'$(XoerisSingleFileProps)' != ''" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>logo.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>HENGINE</AssemblyName>
+    <_TargetsWindows Condition="'$(RuntimeIdentifier)' != ''">$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win'))</_TargetsWindows>
+    <_TargetsWindows Condition="'$(RuntimeIdentifier)' == '' AND '$(OS)' == 'Windows_NT'">true</_TargetsWindows>
+    <!-- Effective RID for selecting Bridge/Binaries/<rid>/ even on a plain `dotnet build` without -r -->
+    <_EffectiveRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_EffectiveRid>
+    <_EffectiveRid Condition="'$(_EffectiveRid)' == '' AND '$([MSBuild]::IsOSPlatform(Linux))' == 'true' AND '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">linux-arm64</_EffectiveRid>
+    <_EffectiveRid Condition="'$(_EffectiveRid)' == '' AND '$([MSBuild]::IsOSPlatform(Linux))' == 'true'">linux-x64</_EffectiveRid>
+    <_EffectiveRid Condition="'$(_EffectiveRid)' == '' AND '$([MSBuild]::IsOSPlatform(OSX))' == 'true' AND '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">osx-arm64</_EffectiveRid>
+    <_EffectiveRid Condition="'$(_EffectiveRid)' == '' AND '$([MSBuild]::IsOSPlatform(OSX))' == 'true'">osx-x64</_EffectiveRid>
+    <_EffectiveRid Condition="'$(_EffectiveRid)' == '' AND '$(_TargetsWindows)' == 'true'">win-x64</_EffectiveRid>
+    <!-- Keeps AssemblyName (and every avares://HENGINE/... asset URI) unaffected, while giving the
+         exe's Win32 version resource a spaced display name - that's what Explorer's taskbar jump-list
+         header reads, not the file name. -->
+    <Product>HENGINE Editor</Product>
+    <AssemblyTitle>HENGINE Editor</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- icons live in HShared; also linked here so existing avares://HENGINE/resources/svg/... URIs keep working -->
+    <AvaloniaResource Include="..\..\shared\resources\svg\**" Link="resources\svg\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Wayland" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.2" />
+  </ItemGroup>
+
+  <!-- Small ARM Linux machines: precompiled code so startup doesn't wait for the JIT (same as HIDE). -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-arm64' OR '$(RuntimeIdentifier)' == 'linux-arm'">
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <!-- Before every build / publish: rebuild whatever native piece is stale (on Windows via MSBuild; on Linux/macOS via
+       clang++/g++; cross-compiling via Zig) and sync C#/C++/Java script runtimes - see sync-natives.py. -->
+  <Target Name="SyncNatives" BeforeTargets="BeforeBuild;AssignTargetPaths" Condition="'$(SkipSyncNatives)' != 'true'">
+    <Exec Condition="'$(OS)' == 'Windows_NT'" Command="py -3.10 &quot;$(MSBuildProjectDirectory)\sync-natives.py&quot; --rid &quot;$(_EffectiveRid)&quot;" />
+    <Exec Condition="'$(OS)' != 'Windows_NT'" Command="python3 &quot;$(MSBuildProjectDirectory)/sync-natives.py&quot; --rid &quot;$(_EffectiveRid)&quot;" />
+  </Target>
+
+  <!-- Collect POSIX native binaries AFTER SyncNatives so even a clean checkout picks up freshly built .so/.dylib/HENGINECore on the first build. -->
+  <Target Name="CollectPosixNatives" DependsOnTargets="SyncNatives" BeforeTargets="AssignTargetPaths" Condition="'$(_TargetsWindows)' != 'true' AND '$(_EffectiveRid)' != ''">
+    <ItemGroup>
+      <_PosixNativeFiles Include="Bridge\Binaries\$(_EffectiveRid)\*" />
+      <_PortableBinFiles Include="Binaries\**\*.*" Exclude="Binaries\*.dll;Binaries\*.pyd;Binaries\*.exe" Condition="Exists('Binaries')" />
+      <Content Include="@(_PosixNativeFiles)">
+        <Link>%(_PosixNativeFiles.Filename)%(_PosixNativeFiles.Extension)</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </Content>
+      <Content Include="@(_PortableBinFiles)">
+        <Link>%(_PortableBinFiles.RecursiveDir)%(_PortableBinFiles.Filename)%(_PortableBinFiles.Extension)</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </Content>
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <Content Include="Binaries\**\*.*" Condition="Exists('Binaries') AND '$(_TargetsWindows)' == 'true'">
+      <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+  </ItemGroup>
+
+  <!-- The assembly stays "HENGINE" (avares:// URIs cannot hold a space); only the launcher file is renamed, to the
+       "HENGINE Editor.exe". The apphost carries the name of the DLL it starts. -->
+  <Target Name="RenameAppHost" AfterTargets="Publish">
+    <PropertyGroup>
+      <_HostExt Condition="$(RuntimeIdentifier.StartsWith('win'))">.exe</_HostExt>
+      <_OldHost>$(PublishDir)$(AssemblyName)$(_HostExt)</_OldHost>
+      <_NewHost>$(PublishDir)HENGINE Editor$(_HostExt)</_NewHost>
+    </PropertyGroup>
+    <Delete Files="$(_NewHost)" Condition="Exists('$(_OldHost)')" />
+    <Move SourceFiles="$(_OldHost)" DestinationFiles="$(_NewHost)" Condition="Exists('$(_OldHost)')" />
+  </Target>
+
+  <!-- SkiaSharp / HarfBuzz native debug symbols (~100 MB) are never needed by users. -->
+  <Target Name="DropNativeSymbols" AfterTargets="Publish">
+    <ItemGroup>
+      <_NativePdb Include="$(PublishDir)lib*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_NativePdb)" />
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\HShared.csproj" />
+  </ItemGroup>
+</Project>

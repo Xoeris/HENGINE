@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
+  <defs><style>.st0 { fill: none; stroke: #fff; stroke-width: 14px; stroke-linecap: round; stroke-linejoin: round; } .sf { fill: #fff; stroke: none; }</style></defs>
+  <path class="st0" d="M28,84 L76,84 L96,56 L160,56 L180,84 L228,84 L228,204 L28,204 Z"/>
+  <circle class="st0" cx="128" cy="140" r="38"/>
+</svg>

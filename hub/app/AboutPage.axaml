@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HENGINE.AboutPage">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="{StaticResource BgMainBrush}">
+    <StackPanel Margin="30,24,30,28">
+      <DockPanel LastChildFill="True" Margin="0,0,0,24">
+        <StackPanel>
+          <TextBlock Text="About HENGINE" Foreground="{StaticResource TextPrimaryBrush}" FontSize="34" FontWeight="Bold"/>
+          <TextBlock Text="Version, installed engine, license and credits" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+      </DockPanel>
+
+      <Border Classes="dashCard" Margin="0,0,0,16">
+        <StackPanel HorizontalAlignment="Center" Margin="0,20">
+          <Image Source="avares://HENGINEHub/Assets/logo.ico" Width="80" Height="80" Margin="0,0,0,16"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Background="Transparent">
+            <TextBlock Text="H O R I Z O N E" Foreground="#F0F0F5" FontSize="28" FontWeight="Black"/>
+            <TextBlock Text="E N G I N E" Foreground="{StaticResource AccentYellowBrush}" FontSize="14" FontWeight="Bold" VerticalAlignment="Bottom" Margin="8,0,0,3"/>
+          </StackPanel>
+          <TextBlock Name="TxtHubVersion" Text="Hub 1.0.0" Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,4,0,24" HorizontalAlignment="Center"/>
+
+          <TextBlock Text="A Cross-Platform Powerful Advanced Multi-Creation Suite" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+        </StackPanel>
+      </Border>
+
+      <!-- This installation -->
+      <Border Classes="dashCard" Margin="0,0,0,16">
+        <StackPanel>
+          <TextBlock Text="THIS INSTALLATION" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,16"/>
+          <DockPanel Margin="0,0,0,12"><TextBlock Text="Newest engine installed" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Name="TxtEngine" HorizontalAlignment="Right" Text="—" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/></DockPanel>
+          <DockPanel Margin="0,0,0,12"><TextBlock Text="Hub" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Name="TxtHub" HorizontalAlignment="Right" Text="—" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/></DockPanel>
+          <DockPanel Margin="0,0,0,12"><TextBlock Text="Operating system" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Name="TxtOs" HorizontalAlignment="Right" Text="—" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/></DockPanel>
+          <DockPanel><TextBlock Text="Runtime" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/><TextBlock Name="TxtRuntime" HorizontalAlignment="Right" Text="—" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/></DockPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- License & Activation Card -->
+      <Border Classes="dashCard" Margin="0,0,0,16">
+        <StackPanel>
+          <TextBlock Text="LICENSE &amp; ACTIVATION" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+          <DockPanel Margin="0,0,0,12">
+            <TextBlock Text="Status:" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Border Name="LicenseBadge" Background="#3A1414" CornerRadius="6" Padding="8,4" HorizontalAlignment="Right">
+              <TextBlock Name="LicenseText" Text="FREE VERSION" Foreground="#FF6B6B" FontSize="11" FontWeight="Bold"/>
+            </Border>
+          </DockPanel>
+
+          <DockPanel Margin="0,0,0,16">
+            <TextBlock Text="Hardware ID:" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Grid HorizontalAlignment="Right" ColumnDefinitions="*,Auto">
+              <TextBox Name="HwidTextBox" Text="XXXX-XXXX-XXXX" Background="Transparent" BorderThickness="0" Foreground="{StaticResource AccentYellowBrush}" FontSize="12" FontFamily="Consolas" IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <Button Grid.Column="1" Classes="pillOutline" Padding="10,4" Click="CopyHwid_Click">
+                <TextBlock Text="Copy" FontSize="11"/>
+              </Button>
+            </Grid>
+          </DockPanel>
+
+          <!-- Activation Box -->
+          <StackPanel Name="ActivationPanel" IsVisible="True">
+            <Rectangle Height="1" Fill="#2E2E38" Margin="0,0,0,16"/>
+            <TextBlock Text="Unlock HENGINE PRO by selecting your HENGINE.key file:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,8"/>
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="#2E2E38" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+                <TextBox Name="LicenseInputBox" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextMutedBrush}" FontSize="13" FontFamily="Consolas" Text="No file selected..." IsReadOnly="True" VerticalContentAlignment="Center"/>
+              </Border>
+              <Button Grid.Column="1" Classes="pillOutline" Click="BrowseLicenseButton_Click" Padding="16,6" Margin="0,0,8,0">
+                <TextBlock Text="Browse..." FontSize="12"/>
+              </Button>
+              <Button Grid.Column="2" Classes="pillYellow" Click="ActivateButton_Click" Padding="16,6">
+                <TextBlock Text="Activate PRO" FontSize="12"/>
+              </Button>
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="dashCard">
+        <StackPanel>
+          <TextBlock Text="CREDITS" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,16"/>
+          <TextBlock Text="• Avalonia UI: the interface of the Hub and the editor" Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,0,0,8"/>
+          <TextBlock Text="• .NET and the Roslyn compiler: C# scripting and the editor's scripting console" Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,0,0,8"/>
+          <TextBlock Text="• Aetheris and Volcane: HENGINE's path-tracing renderers" Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,0,0,8"/>
+          <TextBlock Text="© 2018 - 2026 Xoeris" Foreground="{StaticResource TextMutedBrush}" FontSize="12" Margin="0,8,0,0"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
+  <defs>
+    <style>
+      .st0 {
+        fill: none;
+        stroke: #000;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 14px;
+      }
+      .st1 {
+        fill: none;
+        stroke: #000;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 12px;
+      }
+    </style>
+  </defs>
+  <polygon class="st0" points="128,24 218,76 218,180 128,232 38,180 38,76"/>
+  <path class="st1" d="M123,105 A32,32 0 1 0 123,151"/>
+  <line class="st1" x1="172" y1="102" x2="168" y2="154"/>
+  <line class="st1" x1="190" y1="102" x2="186" y2="154"/>
+  <line class="st1" x1="158" y1="119" x2="202" y2="119"/>
+  <line class="st1" x1="156" y1="138" x2="200" y2="138"/>
+</svg>

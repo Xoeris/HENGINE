@@ -1,0 +1,134 @@
+<local:XoerisWindow xmlns="https://github.com/avaloniaui"
+        xmlns:local="using:HENGINE"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HENGINE.ShaderGraphWindow"
+        Title="Material Graph - CubeNode"
+        Icon="avares://HENGINE/Assets/logo.ico"
+        Background="Transparent"
+        Width="1100" Height="680">
+  <local:XoerisWindow.Styles>
+    <!-- the editor's viewport header look (ThreeDEditorWindow.axaml): flat menu buttons that open lens-style menus -->
+    <Style Selector="Button.viewportPreset">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#888899"/>
+      <Setter Property="FontSize" Value="9"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="Margin" Value="2,0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.viewportPreset:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#151522"/>
+    </Style>
+    <Style Selector="Button.viewportPreset:pointerover">
+      <Setter Property="Foreground" Value="#FFC94A"/>
+    </Style>
+    <Style Selector="Button.viewportPreset:pressed /template/ Border#Bd">
+      <Setter Property="Background" Value="#303045"/>
+    </Style>
+    <Style Selector="Button.viewportPreset:pressed">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="MenuFlyoutPresenter.lensStyle">
+      <Setter Property="Padding" Value="8"/>
+      <Setter Property="MinWidth" Value="200"/>
+    </Style>
+    <Style Selector="MenuFlyoutPresenter.lensStyle MenuItem">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="#CCCCCC"/>
+      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="MenuFlyoutPresenter.lensStyle MenuItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="#2A2A2A"/>
+    </Style>
+    <Style Selector="MenuItem.lensHeader">
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="#CCCCCC"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Padding" Value="8,5,8,5"/>
+    </Style>
+    <Style Selector="MenuFlyoutPresenter.lensStyle Separator">
+      <Setter Property="Background" Value="#333333"/>
+      <Setter Property="Margin" Value="0,4"/>
+    </Style>
+    <Style Selector="MenuItem /template/ Border#PopupBorder">
+      <Setter Property="Background" Value="#1F1F1F"/>
+      <Setter Property="BorderBrush" Value="#333333"/>
+    </Style>
+  </local:XoerisWindow.Styles>
+  <DockPanel>
+    <!-- header: menus on the left like the 3D view's header (File / Edit / View / Add) -->
+    <Border DockPanel.Dock="Top" Background="#0C0C12" BorderBrush="#1A1A26" BorderThickness="0,0,0,1" Padding="6,3">
+      <DockPanel LastChildFill="False" Height="26">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+          <Button Classes="viewportPreset" Content="File">
+            <Button.Flyout>
+              <MenuFlyout FlyoutPresenterClasses="lensStyle" Placement="BottomEdgeAlignedLeft">
+                <MenuItem Classes="lensHeader" Header="FILE"/>
+                <MenuItem Header="Load..." Click="BtnLoad_Click"/>
+                <MenuItem Header="Save..." Click="BtnSave_Click"/>
+                <Separator/>
+                <MenuItem Header="Reset" Click="BtnReset_Click"/>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button Classes="viewportPreset" Content="Edit">
+            <Button.Flyout>
+              <MenuFlyout FlyoutPresenterClasses="lensStyle" Placement="BottomEdgeAlignedLeft">
+                <MenuItem Classes="lensHeader" Header="EDIT"/>
+                <MenuItem Name="MenuGraphUndo" Header="Undo" InputGesture="Ctrl+Z" IsEnabled="False" Click="BtnGraphUndo_Click"/>
+                <MenuItem Name="MenuGraphRedo" Header="Redo" InputGesture="Ctrl+Y" IsEnabled="False" Click="BtnGraphRedo_Click"/>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button Classes="viewportPreset" Content="View">
+            <Button.Flyout>
+              <MenuFlyout FlyoutPresenterClasses="lensStyle" Placement="BottomEdgeAlignedLeft">
+                <MenuItem Classes="lensHeader" Header="VIEW"/>
+                <MenuItem Name="MenuShowHsl" Header="Show HSL" ToggleType="CheckBox" Click="MenuShowHsl_Click"/>
+                <MenuItem Name="MenuShowGlsl" Header="Show GLSL" ToggleType="CheckBox" Click="MenuShowGlsl_Click"/>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button Name="BtnAddNode" Classes="viewportPreset" Content="Add"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- status bar -->
+    <Border DockPanel.Dock="Bottom" Background="#12121A" BorderBrush="#1A1A24" BorderThickness="0,1,0,0" Padding="10,6">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="Drag from an output dot to an input dot to connect. Drag a connected input away to disconnect."
+                   Foreground="{StaticResource TextMutedBrush}" FontSize="10" VerticalAlignment="Center"/>
+        <TextBlock Name="TxtStatus" Text="" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+
+    <!-- generated HSL 1.1 (toggle, E4) -->
+    <Border Name="HslPanel" DockPanel.Dock="Right" Width="420" IsVisible="False" Background="#0E0E14" BorderBrush="#1A1A24" BorderThickness="1,0,0,0">
+      <TextBox Name="TxtHsl" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas,Courier New,monospace" FontSize="10"
+               Background="Transparent" BorderThickness="0" Foreground="#F0D078"/>
+    </Border>
+
+    <!-- generated GLSL (toggle) -->
+    <Border Name="GlslPanel" DockPanel.Dock="Right" Width="380" IsVisible="False" Background="#0E0E14" BorderBrush="#1A1A24" BorderThickness="1,0,0,0">
+      <TextBox Name="TxtGlsl" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas,Courier New,monospace" FontSize="10"
+               Background="Transparent" BorderThickness="0" Foreground="#C8C8D0"/>
+    </Border>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      <Canvas Name="GraphCanvas" Width="2400" Height="1600" Background="#0B0B10" ClipToBounds="True">
+        <Canvas Name="LinkLayer" Width="2400" Height="1600" IsHitTestVisible="False"/>
+      </Canvas>
+    </ScrollViewer>
+  </DockPanel>
+</local:XoerisWindow>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- HShared: UI code, icons and language packs used by both the Hub and the Editor (ARCHITECTURE Rule 20). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>HShared</AssemblyName>
+    <RootNamespace>HENGINE</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HENGINE" />
+    <InternalsVisibleTo Include="HENGINEHub" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SvgIcon / Glyph build avares://HShared/resources/svg/... from their own assembly -->
+    <AvaloniaResource Include="resources\svg\**" />
+    <EmbeddedResource Include="Languages\*.json" />
+    <None Remove="Languages\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
+  </ItemGroup>
+</Project>

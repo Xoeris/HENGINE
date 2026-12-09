@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
+  <defs>
+    <style>
+      .st0 {
+        fill: none;
+        stroke: #000;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 14px;
+      }
+    </style>
+  </defs>
+  <path class="st0" d="M64,112 H176 V150 A40,40 0 0 1 136,190 H104 A40,40 0 0 1 64,150 Z"/>
+  <path class="st0" d="M176,126 H192 A22,22 0 0 1 192,170 H168"/>
+  <line class="st0" x1="50" y1="216" x2="190" y2="216"/>
+  <path class="st0" d="M98,48 C88,66 112,72 102,92"/>
+  <path class="st0" d="M134,48 C124,66 148,72 138,92"/>
+</svg>

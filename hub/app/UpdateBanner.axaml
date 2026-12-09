@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:HENGINE"
+             x:Class="HENGINE.UpdateBanner"
+             x:Name="Self">
+  <UserControl.Styles>
+    <Style Selector="Button.bannerDismiss">
+      <Setter Property="Opacity" Value="0.5"/>
+    </Style>
+    <Style Selector="Button.bannerDismiss:pointerover">
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Border Background="{StaticResource AccentYellowBrush}" Padding="20,8">
+    <DockPanel>
+
+      <!-- CTA Button -->
+      <Button DockPanel.Dock="Right"
+              Content="{Binding CtaLabel, ElementName=Self}"
+              FontWeight="Bold"
+              Background="#0A0A0F"
+              Foreground="{StaticResource AccentYellowBrush}"
+              Padding="16,4"
+              BorderThickness="0"
+              CornerRadius="4"
+              Click="CtaButton_Click"/>
+
+      <!-- Dismiss Button -->
+      <Button DockPanel.Dock="Right"
+              Classes="bannerDismiss"
+              Background="Transparent"
+              Foreground="#0A0A0F"
+              Padding="10,4"
+              BorderThickness="0"
+              Margin="0,0,8,0"
+              Click="DismissButton_Click">
+        <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_window_close.svg" Width="10" Height="10" StretchMode="RawViewBox"/>
+      </Button>
+
+      <!-- Text content -->
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Border Width="18" Height="18" Background="#0A0A0F" CornerRadius="3" Margin="0,0,10,0">
+          <TextBlock Text="H" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Text="{Binding Title, ElementName=Self}" FontWeight="Black" Foreground="#0A0A0F" FontSize="13"/>
+        <TextBlock Text="{Binding Subtitle, ElementName=Self}" Foreground="#0A0A0F" FontSize="13" Opacity="0.8" Margin="4,0,0,0"/>
+      </StackPanel>
+
+    </DockPanel>
+  </Border>
+</UserControl>

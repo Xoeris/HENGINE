@@ -1,0 +1,6 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HENGINE.SettingsPage">
+  <!-- Hub Settings is the global Preferences viewer (same EngineSettings as Edit > Preferences).
+       Project-specific values stay in Project Settings, not here. -->
+</UserControl>

@@ -1,0 +1,1810 @@
+              <Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:HENGINE"
+        xmlns:bridge="using:HENGINE.Engine.App.Ui.Bridge"
+        x:Class="HENGINE.ThreeDEditorWindow"
+        Title="HENGINE Editor"
+        Icon="avares://HENGINE/Assets/logo.ico"
+        Background="#0A0A0F"
+        Width="1400" Height="900"
+        WindowDecorations="Full"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="37.5">
+
+  <Window.Styles>
+    <!-- Blender-like density (everything below the title bar; the title bar and the important buttons keep their size):
+         11px text, 22px fields, no spinner boxes on number fields (type, scroll or use the arrow keys) -->
+    <Style Selector="Grid#MainLayout NumericUpDown">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="MinHeight" Value="22"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="ShowButtonSpinner" Value="False"/>
+      <Setter Property="Padding" Value="6,0"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Grid#MainLayout TextBox">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="MinHeight" Value="22"/>
+      <Setter Property="Padding" Value="6,2"/>
+    </Style>
+    <Style Selector="Grid#MainLayout ComboBox">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="MinHeight" Value="22"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="Padding" Value="8,0,4,0"/>
+    </Style>
+    <Style Selector="Grid#MainLayout CheckBox">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="MinHeight" Value="22"/>
+    </Style>
+    <Style Selector="Grid#MainLayout Slider">
+      <Setter Property="MinHeight" Value="20"/>
+    </Style>
+    <Style Selector="Grid#MainLayout Button.panelTab">
+      <Setter Property="Height" Value="24"/>
+    </Style>
+    <!-- Narrow Blender-like activity bars (32px columns): square 1:1 collapsed buttons.
+         The global Button.activity Height (50) predates the narrowing and rendered tall pills;
+         expanded icon+label rows keep their 44px height (higher-specificity override below). -->
+    <Style Selector="Grid#MainLayout Button.activity, Grid#MainLayout RadioButton.activity">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="MinHeight" Value="32"/>
+    </Style>
+    <!-- Compact inspector sliders (all four inspector ScrollViewers): slimmer rows to match the smaller text -->
+    <Style Selector="ScrollViewer#MeshInspectorPanel Slider, ScrollViewer#CameraInspectorPanel Slider, ScrollViewer#LightObjPanel Slider, ScrollViewer#SkyObjPanel Slider, ScrollViewer#LightInspectorPanel Slider">
+      <Setter Property="MinHeight" Value="18"/>
+    </Style>
+    <Style Selector="ScrollViewer#MeshInspectorPanel local|XimeProgressBar, ScrollViewer#CameraInspectorPanel local|XimeProgressBar, ScrollViewer#LightObjPanel local|XimeProgressBar, ScrollViewer#LightInspectorPanel local|XimeProgressBar">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Height" Value="22"/>
+    </Style>
+    <Style Selector="Grid#MainLayout TreeView#HierarchyTree TreeViewItem, Grid#MainLayout TreeView#ScriptAssetList TreeViewItem">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="MinHeight" Value="20"/>
+    </Style>
+    <Style Selector="Grid#MainLayout Expander.inspectorSection TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+    </Style>
+    <!-- VS Code-style vertical panel splitter -->
+    <Style Selector="GridSplitter.panelSplitterV">
+      <Setter Property="Width" Value="4"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Stretch"/>
+      <Setter Property="Background" Value="#1A1A24"/>
+    </Style>
+    <Style Selector="GridSplitter.panelSplitterV:pointerover">
+      <Setter Property="Background" Value="#FFC94A"/>
+    </Style>
+
+    <!-- VS Code-style horizontal panel splitter -->
+    <Style Selector="GridSplitter.panelSplitterH">
+      <Setter Property="Height" Value="4"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Background" Value="#1A1A24"/>
+    </Style>
+    <Style Selector="GridSplitter.panelSplitterH:pointerover">
+      <Setter Property="Background" Value="#FFC94A"/>
+    </Style>
+
+    <!-- Render Mode RadioButton (glassmorphic capsule) -->
+    <!-- Blender-like tool strip buttons (RadioButton tools + plain Button actions) -->
+    <Style Selector=":is(Button).toolButton">
+      <Setter Property="Width" Value="31"/>
+      <Setter Property="Height" Value="31"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#B8B8C8"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector=":is(Button).toolButton:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#1C1C2A"/>
+    </Style>
+    <Style Selector="RadioButton.toolButton">
+      <Setter Property="Width" Value="31"/>
+      <Setter Property="Height" Value="31"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#B8B8C8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.toolButton:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#1C1C2A"/>
+    </Style>
+    <Style Selector="RadioButton.toolButton:checked /template/ Border#Bd">
+      <Setter Property="Background" Value="#FFC94A"/>
+    </Style>
+    <Style Selector="RadioButton.toolButton:checked">
+      <Setter Property="Foreground" Value="#0A0A0F"/>
+    </Style>
+    <!-- compact outliner rows -->
+    <Style Selector="TreeView#HierarchyTree TreeViewItem, TreeView#ScriptAssetList TreeViewItem">
+      <Setter Property="MinHeight" Value="22"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="RadioButton.renderModeRadio">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#888899"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.renderModeRadio:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#151522"/>
+    </Style>
+    <Style Selector="RadioButton.renderModeRadio:pointerover">
+      <Setter Property="Foreground" Value="#F0F0F5"/>
+    </Style>
+    <Style Selector="RadioButton.renderModeRadio:checked /template/ Border#Bd">
+      <Setter Property="Background" Value="#FFC94A"/>
+    </Style>
+    <Style Selector="RadioButton.renderModeRadio:checked">
+      <Setter Property="Foreground" Value="#0A0A0F"/>
+      <Setter Property="FontWeight" Value="Black"/>
+    </Style>
+
+    <!-- Viewport ToggleButton (X-Ray) -->
+    <Style Selector=":is(Button).viewportToggle">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#888899"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector=":is(Button).viewportToggle:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#151522"/>
+    </Style>
+    <Style Selector=":is(Button).viewportToggle:pointerover">
+      <Setter Property="Foreground" Value="#F0F0F5"/>
+    </Style>
+    <Style Selector="ToggleButton.viewportToggle:checked /template/ Border#Bd">
+      <Setter Property="Background" Value="#00adb5"/>
+    </Style>
+    <Style Selector="ToggleButton.viewportToggle:checked">
+      <Setter Property="Foreground" Value="#F0F0F5"/>
+      <Setter Property="FontWeight" Value="Black"/>
+    </Style>
+
+    <!-- Viewport Preset Button -->
+    <Style Selector="Button.viewportPreset">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#888899"/>
+      <Setter Property="FontSize" Value="9"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="Margin" Value="2,0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.viewportPreset:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#151522"/>
+    </Style>
+    <Style Selector="Button.viewportPreset:pointerover">
+      <Setter Property="Foreground" Value="#FFC94A"/>
+    </Style>
+    <Style Selector="Button.viewportPreset:pressed /template/ Border#Bd">
+      <Setter Property="Background" Value="#303045"/>
+    </Style>
+    <Style Selector="Button.viewportPreset:pressed">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+
+    <!-- Preferences shell back button (HIDE ShellBackBtn) -->
+    <Style Selector="Button.shellBack">
+      <Setter Property="Padding" Value="8,3"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#CCCCCC"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+    <Style Selector="Button.shellBack:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#26282C"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.shellBack:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#202226"/>
+    </Style>
+
+    <!-- Menu dark chrome -->
+    <Style Selector="Menu">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="MenuItem">
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+    <Style Selector="MenuItem:selected">
+      <Setter Property="Background" Value="#1E1E2A"/>
+    </Style>
+    <!-- Viewport header menus (View / Add / Object) in the Lens popup's look: a bold section title, 11px #CCCCCC rows,
+         the same 260px panel and padding as the Lens Flyout -->
+    <Style Selector="MenuFlyoutPresenter.lensStyle">
+      <Setter Property="Padding" Value="8"/>
+      <Setter Property="MinWidth" Value="260"/>
+    </Style>
+    <Style Selector="MenuFlyoutPresenter.lensStyle MenuItem">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="#CCCCCC"/>
+      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="MenuFlyoutPresenter.lensStyle MenuItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="#2A2A2A"/>
+    </Style>
+    <Style Selector="MenuItem.lensHeader">
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="#CCCCCC"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Padding" Value="8,5,8,5"/>
+    </Style>
+    <Style Selector="MenuFlyoutPresenter.lensStyle Separator">
+      <Setter Property="Background" Value="#333333"/>
+      <Setter Property="Margin" Value="0,4"/>
+    </Style>
+
+    <Style Selector="MenuItem /template/ Border#PopupBorder">
+      <Setter Property="Background" Value="#1F1F1F"/>
+      <Setter Property="BorderBrush" Value="#333333"/>
+    </Style>
+
+    <!-- ═══════════════════════════════════════════════════
+         Blender-style Inspector Expander (inspectorSection)
+         Matches the Hierarchy panel visual language:
+         • Dark header bar with yellow accent title
+         • Chevron arrow indicating collapse state
+         • Smooth content reveal, no outer border radius
+    ══════════════════════════════════════════════════════ -->
+    <Style Selector="Expander.inspectorSection">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="IsExpanded" Value="True"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" BorderThickness="0">
+            <StackPanel>
+              <!-- Header: a flat ToggleButton (what Expander toggles through): Title Case title left, +/- right, hairline above -->
+              <ToggleButton Name="ToggleButton" IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" Content="{TemplateBinding Header}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Cursor="Hand">
+                <ToggleButton.Template>
+                  <ControlTemplate>
+                    <Border Name="HeaderBd" Background="Transparent" BorderBrush="#2A2A2E" BorderThickness="0,1,0,0" Padding="16,0" Height="40">
+                      <DockPanel LastChildFill="True">
+                        <Border DockPanel.Dock="Right" Width="18" VerticalAlignment="Center">
+                          <local:SvgIcon Name="ChevronIcon" Source="avares://HENGINE/resources/svg/xoeris_add.svg" Foreground="#C9C9CF" Width="14" Height="14" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                        </Border>
+                        <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                      </DockPanel>
+                    </Border>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <Border Name="ContentBd" Background="Transparent" IsVisible="{TemplateBinding IsExpanded}" Padding="16,2,16,14">
+                <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Stretch"/>
+              </Border>
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Expander.inspectorSection /template/ ToggleButton#ToggleButton:pointerover /template/ Border#HeaderBd">
+      <Setter Property="Background" Value="#202023"/>
+    </Style>
+    <Style Selector="Expander.inspectorSection /template/ ToggleButton#ToggleButton:checked /template/ local|SvgIcon#ChevronIcon">
+      <Setter Property="Source" Value="avares://HENGINE/resources/svg/xoeris_remove.svg"/>
+    </Style>
+    <Style Selector="Expander.inspectorSection > ContentPresenter > TextBlock">
+      <Setter Property="Foreground" Value="#F2F2F4"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <!-- Inspector fields (ThreeDEditorWindow.InspectorTheme.cs adds the "inspector" class): soft rounded wells, no outline -->
+    <Style Selector="ScrollViewer.inspector TextBox, ScrollViewer.inspector NumericUpDown, ScrollViewer.inspector ComboBox">
+      <Setter Property="Background" Value="#2A2A2D"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="MinHeight" Value="30"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#E6E6EA"/>
+    </Style>
+    <Style Selector="ScrollViewer.inspector TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="#FFC94A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="ScrollViewer.inspector TextBox.bare">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="ScrollViewer.inspector TextBox.bare:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="ScrollViewer.inspector TextBox.bare:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="ScrollViewer.inspector Button">
+      <Setter Property="Background" Value="#2E2E32"/>
+      <Setter Property="Foreground" Value="#E6E6EA"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Padding" Value="12,5"/>
+    </Style>
+    <Style Selector="ScrollViewer.inspector Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#3A3A3F"/>
+    </Style>
+    <Style Selector="ScrollViewer.inspector Button">
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="MinHeight" Value="28"/>
+    </Style>
+    <!-- GAME Mode switch: a copy of HIDE's VOLTRIX switch (TitleBarView.axaml voltrixSwitch), the label is the current mode -->
+    <Style Selector="ToggleButton.gameSwitch">
+      <Setter Property="Width" Value="80"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Content" Value="EDIT"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="GameSwitchTrack" Width="80" Height="24" CornerRadius="6" Background="#232528" BorderBrush="#36393E" BorderThickness="1" ClipToBounds="True">
+            <Panel IsHitTestVisible="False">
+              <ContentPresenter x:Name="SwitchLabel" Content="{TemplateBinding Content}" Foreground="#9DA1A6" FontSize="11" FontWeight="SemiBold"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <Border x:Name="SwitchThumb" Width="22" Height="18" CornerRadius="4" Background="White"
+                      HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3,0,0,0">
+                <Border.Transitions>
+                  <Transitions><ThicknessTransition Property="Margin" Duration="0:0:0.2"/></Transitions>
+                </Border.Transitions>
+                <Canvas Width="14" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Path Stroke="#121212" StrokeThickness="1.5" Fill="Transparent" Data="M 0.5,0.5 L 13.5,0.5 L 13.5,8.5 L 2.5,8.5 L 2.5,9.5 L 0.5,9.5 Z"/>
+                  <Rectangle Width="2" Height="2" Fill="#121212" Canvas.Left="4" Canvas.Top="3.5"><Rectangle.RenderTransform><RotateTransform Angle="45"/></Rectangle.RenderTransform></Rectangle>
+                  <Rectangle Width="2" Height="2" Fill="#121212" Canvas.Left="8" Canvas.Top="3.5"><Rectangle.RenderTransform><RotateTransform Angle="45"/></Rectangle.RenderTransform></Rectangle>
+                </Canvas>
+              </Border>
+            </Panel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ToggleButton.gameSwitch:checked /template/ Border#SwitchThumb"><Setter Property="Margin" Value="55,0,0,0"/></Style>
+    <Style Selector="ToggleButton.gameSwitch:checked /template/ ContentPresenter#SwitchLabel"><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="Margin" Value="10,0,0,0"/><Setter Property="Foreground" Value="#FFC94A"/></Style>
+    <Style Selector="ToggleButton.gameSwitch:pointerover /template/ Border#GameSwitchTrack"><Setter Property="BorderBrush" Value="#6B7280"/></Style>
+    <Style Selector="ToggleButton.gameSwitch:pointerover /template/ ContentPresenter#SwitchLabel"><Setter Property="Foreground" Value="White"/></Style>
+    <Style Selector="ToggleButton.gameSwitch:checked /template/ Border#GameSwitchTrack"><Setter Property="Background" Value="#2B2410"/><Setter Property="BorderBrush" Value="#6B5520"/></Style>
+    <Style Selector="ToggleButton.gameSwitch:checked:pointerover /template/ Border#GameSwitchTrack"><Setter Property="BorderBrush" Value="#FFC94A"/></Style>
+    <Style Selector="ToggleButton.gameSwitch:checked:pointerover /template/ ContentPresenter#SwitchLabel"><Setter Property="Foreground" Value="#FFD98A"/></Style>
+    <!-- the mode picker next to the switch -->
+    <Style Selector="Button.modeSelector">
+      <Setter Property="Width" Value="22"/><Setter Property="Height" Value="24"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="3,0,0,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Background" Value="Transparent"/><Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.modeSelector:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#2A2C30"/></Style>
+  </Window.Styles>
+
+  <Border Name="WindowOutlineBorder" local:PanelGradient.Enabled="True" BorderThickness="1" CornerRadius="0">
+  <Grid Name="RootGrid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="37.5"/>   <!-- title bar: HIDE height -->
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="24"/>
+    </Grid.RowDefinitions>
+
+    <!-- TOP MENU BAR -->
+    <Border Grid.Row="0" Background="#181818" ZIndex="10" BorderThickness="0,0,0,1" BorderBrush="#2B2B2B"
+            Name="TopBar">
+      <Grid>
+      <DockPanel LastChildFill="True">
+        <!-- Chrome Buttons (Right) -->
+        <!-- Reserved for the drawn caption buttons (min / max / close) from App.axaml -->
+        <Border x:Name="CaptionButtonsSpace" DockPanel.Dock="Right" Width="138" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar"/>
+        <!-- Preferences: HIDE's title-bar Settings icon (TitleSettingsBtn) -->
+        <Button Name="TitleSettingsBtn" DockPanel.Dock="Right" Classes="titleToggle" Margin="0,0,6,0" ToolTip.Tip="Preferences (Ctrl+,)" Click="TitleSettings_Click">
+          <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_settings.svg" Width="18" Height="18"/>
+        </Button>
+
+        <!-- Left Branding + Menus -->
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+          <StackPanel x:Name="TitleBarLogoStack" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0" IsHitTestVisible="False">
+            <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_hengine.svg" Height="14" VerticalAlignment="Center"/>
+          </StackPanel>
+
+          <Menu Name="TitleMenu" VerticalAlignment="Center" HorizontalAlignment="Left">
+            <MenuItem Header="_File">
+              <MenuItem Header="Import..." Click="MenuImport_Click" ToolTip.Tip="glTF / GLB, FBX, OBJ, STL, PLY"/>
+              <MenuItem Header="Export..." Click="MenuExport_Click" ToolTip.Tip="The whole scene: GLB / glTF (with animation), FBX, OBJ, STL, PLY"/>
+              <MenuItem Header="Export Selected..." Click="MenuExportSelected_Click"/>
+              <Separator/>
+              <MenuItem Header="Save Scene" Click="BtnSaveProject_Click"/>
+              <MenuItem Header="Build Project..." Click="Action_Placeholder"/>
+              <Separator/>
+              <MenuItem Header="Open Hub" Click="OpenHub_Click" ToolTip.Tip="Show the Hub (projects, templates, settings) next to the editor"/>
+              <MenuItem Header="Close Editor and Open Hub" Click="CloseToHub_Click"/>
+              <MenuItem Header="Close Editor" InputGesture="Ctrl+Shift+Q" Click="Close_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+              <MenuItem Header="Undo" InputGesture="Ctrl+Z"/>
+              <MenuItem Header="Redo" InputGesture="Ctrl+Y"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+              <MenuItem Name="MenuShowGrid" Header="Show Grid" ToggleType="CheckBox" IsChecked="True" Click="MenuShowGrid_Click" ToolTip.Tip="Show or hide the ground grid in the viewport"/>
+              <MenuItem Name="MenuWordWrap" Header="Word Wrap" InputGesture="Alt+Z" ToggleType="CheckBox" IsChecked="True" Click="MenuWordWrap_Click" ToolTip.Tip="Wrap long script lines in the code editor"/>
+            </MenuItem>
+            <!-- GAME Mode switch between View and Window, as the IDE puts VOLTRIX in its menu bar -->
+            <MenuItem Name="GameModeMenuBtn" Padding="4,0" ToolTip.Tip="Click: switch between Editor and the picked mode (Game by default, Ctrl+Alt+G). Shift+Click, the arrow, or hold 2 s: pick a mode">
+              <!-- the switch has its own hover: no highlight box from the menu bar item around it -->
+              <MenuItem.Resources>
+                <SolidColorBrush x:Key="MenuBarItemBackgroundPointerOver" Color="Transparent"/>
+                <SolidColorBrush x:Key="MenuBarItemBackgroundPressed" Color="Transparent"/>
+                <SolidColorBrush x:Key="MenuBarItemBackgroundSelected" Color="Transparent"/>
+                <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="Transparent"/>
+                <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="Transparent"/>
+                <SolidColorBrush x:Key="MenuFlyoutSubItemBackgroundPointerOver" Color="Transparent"/>
+                <SolidColorBrush x:Key="MenuFlyoutSubItemBackgroundSubMenuOpened" Color="Transparent"/>
+              </MenuItem.Resources>
+              <MenuItem.Header>
+                <StackPanel Orientation="Horizontal">
+                  <ToggleButton Name="GameModeToggle" Classes="gameSwitch" IsCheckedChanged="GameModeToggle_Changed"/>
+                  <Button Name="GameModeSelector" Classes="modeSelector" ToolTip.Tip="Pick the mode">
+                    <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_chevron_down.svg" Width="9" Height="9" Foreground="#9DA1A6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Button>
+                </StackPanel>
+              </MenuItem.Header>
+            </MenuItem>
+            <MenuItem Header="_Window">
+              <MenuItem Header="Hierarchy" IsChecked="True"/>
+              <MenuItem Header="Inspector" IsChecked="True"/>
+              <MenuItem Header="Terminal" IsChecked="True"/>
+            </MenuItem>
+            <MenuItem Header="_Viewport">
+              <MenuItem Header="Viewport Settings..." Click="MenuViewportSettings_Click" ToolTip.Tip="Open the Viewport page of Preferences"/>
+            </MenuItem>
+          </Menu>
+        </StackPanel>
+
+        <!-- Drag region (native: drag, double-click maximize, drag to the top / edges to snap) -->
+        <Border Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar"/>
+      </DockPanel>
+      <TextBlock Name="ShellTitle" Text="Preferences" IsVisible="False" Opacity="0" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#DDDDDD" FontSize="13" FontWeight="SemiBold"/>
+      </Grid>
+    </Border>
+
+    <!-- MAIN LAYOUT (3D IDE) -->
+    <Grid Grid.Row="1" Name="MainLayout">
+      <!--
+          Column layout:
+          0  = Sidebar Icons (fixed 48px)
+          1  = Hierarchy panel (resizable, min 160px)
+          2  = Splitter between Hierarchy and Viewport
+          3  = Viewport + Terminal area (takes remaining space)
+          4  = Splitter between Viewport and Inspector
+          5  = Inspector panel (resizable, min 200px)
+      -->
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="32"/>
+        <ColumnDefinition Width="*" MinWidth="300"/>
+        <ColumnDefinition Width="4"/>
+        <ColumnDefinition Width="340" MinWidth="240"/>
+        <ColumnDefinition Width="32"/>
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" MinHeight="120"/>
+        <RowDefinition Height="4"/>
+        <RowDefinition Height="150" MinHeight="28"/>
+      </Grid.RowDefinitions>
+
+      <!-- VIEWPORT (LEFT), Blender layout: header row, tool strip, 3D view; timeline below; console on demand -->
+      <Grid Grid.Column="1" Name="ViewportColumn">
+
+        <Grid Grid.Row="0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+
+          <!-- 3D VIEW HEADER (one row: mode + menus on the left, shading on the right) -->
+          <Border Grid.Row="0" Background="#0C0C12" BorderBrush="#1A1A26" BorderThickness="0,0,0,1" Padding="6,3">
+            <StackPanel>
+              <DockPanel LastChildFill="False" Height="26">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                  <!-- interaction mode (Blender's Object Mode dropdown); BtnEditMode stays as the hidden Edit Mode state -->
+                  <ToggleButton Name="BtnEditMode" IsVisible="False" IsCheckedChanged="BtnEditMode_Changed"/>
+                  <Button Name="BtnInteractionMode" Classes="viewportToggle" ToolTip.Tip="Interaction mode (Tab toggles Edit Mode)">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <local:SvgIcon Name="TxtModeIcon" Source="avares://HENGINE/resources/svg/xoeris_mode_object.svg" Width="12" Height="12" VerticalAlignment="Center"/>
+                      <TextBlock Name="TxtInteractionMode" Text="Object Mode" VerticalAlignment="Center"/>
+                      <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_chevron_down.svg" Width="9" Height="9" VerticalAlignment="Center" Opacity="0.7"/>
+                    </StackPanel>
+                    <Button.Flyout>
+                      <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuItem Header="Object Mode" Tag="object" ToggleType="Radio" GroupName="InteractionMode" IsChecked="True" Click="InteractionMode_Click">
+                          <MenuItem.Icon><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_mode_object.svg" Width="13" Height="13" HorizontalAlignment="Center"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Edit Mode" Tag="edit" ToggleType="Radio" GroupName="InteractionMode" Click="InteractionMode_Click">
+                          <MenuItem.Icon><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_mode_edit.svg" Width="13" Height="13" HorizontalAlignment="Center"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Sculpt Mode" Tag="sculpt" ToggleType="Radio" GroupName="InteractionMode" Click="InteractionMode_Click">
+                          <MenuItem.Icon><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_pencil.svg" Width="13" Height="13" HorizontalAlignment="Center"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Vertex Paint" Tag="vertex" ToggleType="Radio" GroupName="InteractionMode" IsEnabled="False" ToolTip.Tip="Not available yet" Click="InteractionMode_Click">
+                          <MenuItem.Icon><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_mode_vertex.svg" Width="13" Height="13" HorizontalAlignment="Center"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Weight Paint" Tag="weight" ToggleType="Radio" GroupName="InteractionMode" ToolTip.Tip="Needs an object with an armature (Rigging)" Click="InteractionMode_Click">
+                          <MenuItem.Icon><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_mode_weight.svg" Width="13" Height="13" HorizontalAlignment="Center"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Texture Paint" Tag="texture" ToggleType="Radio" GroupName="InteractionMode" IsEnabled="False" ToolTip.Tip="Not available yet" Click="InteractionMode_Click">
+                          <MenuItem.Icon><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_mode_texture.svg" Width="13" Height="13" HorizontalAlignment="Center"/></MenuItem.Icon>
+                        </MenuItem>
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button Classes="viewportPreset" Content="View">
+                    <Button.Flyout>
+                      <MenuFlyout FlyoutPresenterClasses="lensStyle" Opening="ViewMenu_Opening">
+                        <MenuItem Classes="lensHeader" Header="VIEW"/>
+                        <MenuItem Header="Front (Numpad 1)" Tag="1" Click="PresetView_Click"/>
+                        <MenuItem Header="Back (Ctrl+Numpad 1)" Tag="2" Click="PresetView_Click"/>
+                        <MenuItem Header="Top (Numpad 7)" Tag="3" Click="PresetView_Click"/>
+                        <MenuItem Header="Bottom (Ctrl+Numpad 7)" Tag="4" Click="PresetView_Click"/>
+                        <MenuItem Header="Right (Numpad 3)" Tag="5" Click="PresetView_Click"/>
+                        <MenuItem Header="Left (Ctrl+Numpad 3)" Tag="6" Click="PresetView_Click"/>
+                        <!-- camera view (ThreeDEditorWindow.Camera.cs ViewMenu_Opening): only while the scene has a camera -->
+                        <Separator Name="ViewCamSeparator"/>
+                        <MenuItem Name="ViewCamHeader" Classes="lensHeader" Header="CAMERA"/>
+                        <MenuItem Name="ViewCamToggle" Header="View Through Camera (Numpad 0)" Click="ViewCamToggle_Click"/>
+                        <MenuItem Name="ViewCamAlign" Header="Align Camera to View (Ctrl+Alt+Numpad 0)" Click="ViewCamAlign_Click"
+                                  ToolTip.Tip="Move the camera to where the viewport is looking, then look through it"/>
+                        <MenuItem Name="ViewCamLock" Header="Lock Camera to View" ToggleType="CheckBox" Click="ViewCamLock_Click"
+                                  ToolTip.Tip="In camera view, orbit / pan / zoom move the camera instead of leaving the camera view"/>
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button Classes="viewportPreset" Content="Lens" ToolTip.Tip="View lens: focal length and clipping (how far the view reaches)">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel Spacing="6" Margin="4" Width="260">
+                          <TextBlock Text="VIEW" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold"/>
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="Focal Length" Width="86" Foreground="#CCCCCC" FontSize="11" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,8,0"/>
+                            <NumericUpDown Name="NumViewLens" Value="50" Minimum="1" Maximum="5000" Increment="5" FormatString="0' mm'" FontSize="11" Width="150" ValueChanged="ViewLens_Changed"/>
+                          </DockPanel>
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="Clip Start" Width="86" Foreground="#CCCCCC" FontSize="11" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,8,0"/>
+                            <NumericUpDown Name="NumClipStart" Value="0.01" Minimum="0.0001" Maximum="100" Increment="0.01" FormatString="0.#### m" FontSize="11" Width="150" ValueChanged="ViewLens_Changed"/>
+                          </DockPanel>
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="End" Width="86" Foreground="#CCCCCC" FontSize="11" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,8,0"/>
+                            <NumericUpDown Name="NumClipEnd" Value="1000" Minimum="1" Maximum="1000000" Increment="100" FormatString="0.## m" FontSize="11" Width="150" ValueChanged="ViewLens_Changed"/>
+                          </DockPanel>
+                          <TextBlock Text="Raise End to see and zoom out further; lower Clip Start for close-ups." Foreground="#888888" FontSize="10" TextWrapping="Wrap"/>
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button Classes="viewportPreset" Content="Add">
+                    <Button.Flyout>
+                      <MenuFlyout FlyoutPresenterClasses="lensStyle">
+                        <MenuItem Classes="lensHeader" Header="ADD"/>
+                        <MenuItem Header="Cube" Tag="cube" Click="BtnAddObject_Click"/>
+                        <MenuItem Header="UV Sphere" Tag="sphere" Click="BtnAddObject_Click"/>
+                        <MenuItem Header="Cylinder" Tag="cylinder" Click="BtnAddObject_Click"/>
+                        <MenuItem Header="Cone" Tag="cone" Click="BtnAddObject_Click"/>
+                        <MenuItem Header="Plane" Tag="plane" Click="BtnAddObject_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Light">
+                          <MenuItem Header="Directional" Tag="directional" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Point" Tag="light:Point" Click="BtnAddObject_Click"/>
+                          <MenuItem Header="Sun" Tag="light:Sun" Click="BtnAddObject_Click"/>
+                          <MenuItem Header="Spot" Tag="light:Spot" Click="BtnAddObject_Click"/>
+                          <MenuItem Header="Area" Tag="light:Area" Click="BtnAddObject_Click"/>
+                          <MenuItem Header="Moon" Tag="weather:moon" Click="BtnAddObject_Click"/>
+                        </MenuItem>
+                        <MenuItem Header="Camera" Tag="camera" Click="BtnAddObject_Click"/>
+                              <MenuItem Header="Sky Atmosphere" Tag="sky" Click="BtnAddObject_Click"/>
+                              <MenuItem Header="Weather">
+                                <MenuItem Header="Rain" Tag="weather:rain" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Snow" Tag="weather:snow" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Lightning" Tag="weather:lightning" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Fog" Tag="weather:fog" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Tornado" Tag="weather:tornado" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Storm" Tag="weather:storm" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                              <MenuItem Header="Physics">
+                                <MenuItem Header="Gravity" Tag="weather:gravity" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Wind" Tag="weather:wind" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Time" Tag="weather:time" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                              <MenuItem Header="World">
+                                <MenuItem Header="Ocean" Tag="world:Ocean" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Mountain" Tag="world:Mountain" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Landscape" Tag="world:Landscape" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                              <MenuItem Header="VFX">
+                                <MenuItem Header="Lightning" Tag="vfx:Lightning" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Fire" Tag="vfx:Fire" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Water" Tag="vfx:Water" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Wind" Tag="vfx:Wind" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                              <MenuItem Header="Scene" Tag="scene" Click="BtnAddObject_Click"/>
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button Classes="viewportPreset" Content="Object">
+                    <Button.Flyout>
+                      <MenuFlyout FlyoutPresenterClasses="lensStyle">
+                        <MenuItem Classes="lensHeader" Header="OBJECT"/>
+                        <MenuItem Header="Duplicate (Ctrl+D)" Click="BtnDuplicateObject_Click"/>
+                        <MenuItem Header="Delete (Delete)" Click="BtnDeleteObject_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Insert Keyframe (I)" Click="BtnInsertKey_Click"/>
+                        <MenuItem Header="Delete Keyframe (Alt+I)" Click="BtnDeleteKey_Click"/>
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
+                  <StackPanel Name="EditModeTools" Orientation="Horizontal" Spacing="4" IsVisible="False" VerticalAlignment="Center">
+                    <Border Background="#12121A" CornerRadius="4" Padding="2" BorderBrush="#222230" BorderThickness="1">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton Name="BtnSelVert" Classes="renderModeRadio" Content="Vertex" Tag="0" IsChecked="True" GroupName="EditSelGroup" IsCheckedChanged="EditSelMode_Changed" ToolTip.Tip="Vertex select (1)"/>
+                        <RadioButton Name="BtnSelEdge" Classes="renderModeRadio" Content="Edge" Tag="1" GroupName="EditSelGroup" IsCheckedChanged="EditSelMode_Changed" ToolTip.Tip="Edge select (2)"/>
+                        <RadioButton Name="BtnSelFace" Classes="renderModeRadio" Content="Face" Tag="2" GroupName="EditSelGroup" IsCheckedChanged="EditSelMode_Changed" ToolTip.Tip="Face select (3)"/>
+                      </StackPanel>
+                    </Border>
+                    <Button Classes="viewportPreset" Content="Mesh" ToolTip.Tip="Mesh operators">
+                      <Button.Flyout>
+                        <MenuFlyout>
+                          <MenuItem Header="Extrude (E)" Tag="extrude" Click="EditMenu_Click"/>
+                          <MenuItem Header="Inset Faces (I)" Tag="inset_modal" Click="EditMenu_Click"/>
+                          <MenuItem Header="Bevel (Ctrl+B)" Tag="bevel_modal" Click="EditMenu_Click"/>
+                          <MenuItem Header="Loop Cut and Slide (Ctrl+R)" Tag="loopcut_modal:1" Click="EditMenu_Click"/>
+                          <MenuItem Header="Subdivide" Tag="subdivide:1" Click="EditMenu_Click"/>
+                          <MenuItem Header="Un-Subdivide" Tag="unsubdivide:1" Click="EditMenu_Click" ToolTip.Tip="Reverse Subdivide on the selected faces: each subdivided face becomes one face again"/>
+                          <MenuItem Header="Knife (K)" Tag="knife" Click="EditMenu_Click"/>
+                          <MenuItem Header="Bridge Edge Loops" Tag="bridge" Click="EditMenu_Click"/>
+                          <MenuItem Header="Duplicate (Shift+D)" Tag="duplicate_move" Click="EditMenu_Click"/>
+                          <MenuItem Header="Fill (F)" Tag="fill" Click="EditMenu_Click"/>
+                          <Separator/>
+                          <MenuItem Header="Merge">
+                            <MenuItem Header="At Center (M)" Tag="merge_center" Click="EditMenu_Click"/>
+                            <MenuItem Header="Collapse" Tag="merge_collapse" Click="EditMenu_Click"/>
+                            <MenuItem Header="By Distance" Tag="merge_distance:0.0001" Click="EditMenu_Click"/>
+                          </MenuItem>
+                          <MenuItem Header="Delete">
+                            <MenuItem Header="Vertices" Tag="delete_verts" Click="EditMenu_Click"/>
+                            <MenuItem Header="Edges" Tag="delete_edges" Click="EditMenu_Click"/>
+                            <MenuItem Header="Faces" Tag="delete_faces" Click="EditMenu_Click"/>
+                            <MenuItem Header="Only Faces" Tag="delete_only_faces" Click="EditMenu_Click"/>
+                          </MenuItem>
+                          <MenuItem Header="Dissolve">
+                            <MenuItem Header="Vertices" Tag="dissolve_verts" Click="EditMenu_Click"/>
+                            <MenuItem Header="Edges" Tag="dissolve_edges" Click="EditMenu_Click"/>
+                            <MenuItem Header="Faces" Tag="dissolve_faces" Click="EditMenu_Click"/>
+                          </MenuItem>
+                          <MenuItem Header="Normals">
+                            <MenuItem Header="Recalculate Outside (Shift+N)" Tag="recalc_normals" Click="EditMenu_Click"/>
+                            <MenuItem Header="Flip" Tag="flip_normals" Click="EditMenu_Click"/>
+                          </MenuItem>
+                          <Separator/>
+                          <MenuItem Header="Select">
+                            <MenuItem Header="All (A)" Tag="select_all" Click="EditMenu_Click"/>
+                            <MenuItem Header="None (Alt+A)" Tag="select_none" Click="EditMenu_Click"/>
+                            <MenuItem Header="Invert (Ctrl+I)" Tag="select_invert" Click="EditMenu_Click"/>
+                            <MenuItem Header="Linked (Ctrl+L)" Tag="select_linked" Click="EditMenu_Click"/>
+                            <MenuItem Header="More (Ctrl++)" Tag="select_more" Click="EditMenu_Click"/>
+                            <MenuItem Header="Less (Ctrl+-)" Tag="select_less" Click="EditMenu_Click"/>
+                          </MenuItem>
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                  <TextBlock Name="TxtRenderModeName" Text="SHADED" Foreground="#666677" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                  <ToggleButton Name="BtnXRay" Classes="viewportToggle" Content="X-Ray" IsCheckedChanged="XRay_CheckedChanged" ToolTip.Tip="Toggle Semi-Transparent Geometry Overlay (Alt+Z)"/>
+                  <Border Background="#12121A" CornerRadius="4" Padding="2" BorderBrush="#222230" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton Name="BtnModeUnshaded" Classes="renderModeRadio" Content="Solid" GroupName="RenderModeGroup" IsCheckedChanged="RenderMode_CheckedChanged" ToolTip.Tip="Solid: clay shading"/>
+                      <RadioButton Name="BtnModeShaded" Classes="renderModeRadio" Content="Shaded" IsChecked="True" GroupName="RenderModeGroup" IsCheckedChanged="RenderMode_CheckedChanged" ToolTip.Tip="Realistic sky, sun and shadows"/>
+                      <RadioButton Name="BtnModeMaterial" Classes="renderModeRadio" Content="Material" GroupName="RenderModeGroup" IsCheckedChanged="RenderMode_CheckedChanged" ToolTip.Tip="Material preview: flat material colours"/>
+                      <RadioButton Name="BtnModeRendered" Classes="renderModeRadio" Content="Rendered" GroupName="RenderModeGroup" IsCheckedChanged="RenderMode_CheckedChanged" ToolTip.Tip="Rendered: Aetheris path tracer, refines while the view is still"/>
+                    </StackPanel>
+                  </Border>
+                  <Button Name="BtnGamePlay" Classes="viewportToggle" Click="BtnGamePlay_Click" ToolTip.Tip="Play/stop game scripts (Ctrl+P): runs attached scripts with live physics">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_play.svg" Width="11" Height="11"/>
+                      <TextBlock Text="Play" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <TextBlock Name="TxtGamePlayState" Text="Stopped" Foreground="#666677" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                  <Button Name="BtnRender" Classes="viewportToggle" Content="Render" Click="BtnRender_Click" ToolTip.Tip="Render Image (F12): path-traced still at a chosen resolution"/>
+                </StackPanel>
+              </DockPanel>
+              <TextBlock Name="TxtEditStatus" Text="" Foreground="#E8B04A" FontSize="10" Margin="2,2,0,0"
+                         TextTrimming="CharacterEllipsis" IsVisible="{Binding #TxtEditStatus.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
+          </Border>
+
+          <Grid Grid.Row="1" Name="GameSplitGrid" ColumnDefinitions="0,0,*">
+            <!-- SCRIPT ASSETS: Unity-style separated scripts, docked where the old inline
+                 editor was (ThreeDEditorWindow.GameMode.cs shows it in GAME Mode) -->
+            <Border Grid.Column="0" Name="GameScriptPane" IsVisible="False" Background="#141414" BorderBrush="#2B2B2B" BorderThickness="0,0,1,0">
+              <Grid RowDefinitions="34,*,Auto">
+                <!-- toolbar: New / Delete / Apply / Revert (no per-object dropdown; the
+                     SCRIPTS side panel and Inspector attach scripts to objects) -->
+                <Border Grid.Row="0" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0,0,0,1" Padding="8,0">
+                  <DockPanel LastChildFill="False" VerticalAlignment="Center">
+                    <TextBlock DockPanel.Dock="Left" Text="SCRIPT ASSETS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button DockPanel.Dock="Left" Content="+ New" FontSize="11" Click="BtnDockNewScript_Click" Margin="0,0,6,0" ToolTip.Tip="Create a standalone game script"/>
+                    <Button DockPanel.Dock="Left" Content="Delete" FontSize="11" Click="BtnDockDeleteScript_Click" Margin="0,0,6,0" ToolTip.Tip="Delete the selected script"/>
+                    <Button DockPanel.Dock="Left" Content="Apply" FontSize="11" FontWeight="Bold" Click="BtnDockApplyScript_Click" Margin="0,0,6,0" ToolTip.Tip="Send all scripts to the engine (Ctrl+Enter)"/>
+                    <Button DockPanel.Dock="Left" Content="Revert" FontSize="11" Click="BtnDockRevertScript_Click" ToolTip.Tip="Discard edits since the last Apply"/>
+                  </DockPanel>
+                </Border>
+                <!-- editor only: asset picking lives in the SCRIPTS side panel -->
+                <Grid Grid.Row="1">
+                  <local:CodeEditor Name="DockedScriptCode"/>
+                </Grid>
+                <!-- status line -->
+                <Border Grid.Row="2" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0,1,0,0" Padding="8,4">
+                  <DockPanel LastChildFill="True">
+                    <TextBlock Name="DockedScriptCaret" DockPanel.Dock="Right" Text="Ln 1, Col 1" Foreground="#888888" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Top"/>
+                    <TextBlock Name="DockedScriptStatus" Text="update(self, dt) runs 60x per second while playing. API: self.position / rotation / scale, self.move(), self.rotate(), input.key('W'), input.pressed('SPACE'), input.mouse_delta(), input.lock_cursor(True), input.mouse_pos(), input.mouse_button(0), input.scroll(), time.t, find('LightNode'), Vec3, math, log()."
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" TextWrapping="Wrap"/>
+                  </DockPanel>
+                </Border>
+              </Grid>
+            </Border>
+            <!-- UVMAP mode: the UV editor docks in the same pane as the script editor (ThreeDEditorWindow.Layouts.cs) -->
+            <Border Grid.Column="0" Name="UVPane" IsVisible="False" Background="#141414" BorderBrush="#2B2B2B" BorderThickness="0,0,1,0" ClipToBounds="True"/>
+            <GridSplitter Grid.Column="1" Name="GameSplitter" IsVisible="False" Width="4" Background="#2B2B2B" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" ShowsPreview="False"/>
+            <!-- VIEWPORT (NativeControlHost fills the area) -->
+            <Border Grid.Column="2" Name="ViewportContainer" Background="#0A0A0F" ClipToBounds="True" BorderThickness="0">
+              <Grid>
+                <local:ViewportHost Name="EngineViewport" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                <Border Name="ResizeOverlay" Background="#0A0A0F" IsVisible="False" IsHitTestVisible="False" ZIndex="10"/>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+      </Grid>
+
+      <!-- SPLITTER: top | bottom area -->
+      <GridSplitter Grid.Row="1" Grid.Column="1" Classes="panelSplitterH" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="5"/>
+
+      <!-- BOTTOM AREA: the mode's panel (Timeline / Sculpt / Animation / Node, by mode; ThreeDEditorWindow.Layouts.cs) under the
+           viewport, and the Console under the Inspector all the way to the right edge. Always visible: a fixed layout, no tabs. -->
+      <Border Grid.Row="2" Grid.Column="1" Name="ModePanel" Margin="2,2,0,0" Background="#181818" local:PanelGradient.Enabled="True" local:PanelGradient.Span="1.0" BorderThickness="1,1,1,0">
+        <Grid RowDefinitions="28,*">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center" Spacing="2">
+              <Button Name="BtnTabMode" Classes="panelTab" Click="BottomTabMode_Click"><TextBlock Name="TxtBottomTitle" Text="TIMELINE" FontSize="11" FontWeight="Bold"/></Button>
+              <!-- Animation / Node mode: that mode's editor is a tab beside the Timeline, which stays -->
+              <Button Name="BtnTabHost" Classes="panelTab" IsVisible="False" Click="BottomTabHost_Click"><TextBlock Name="TxtHostTab" Text="ANIMATION" FontSize="11" FontWeight="Bold"/></Button>
+              <Button Name="BtnTabConsole" Classes="panelTab" Click="BottomTabConsole_Click"><TextBlock Name="TxtConsoleTab" Text="CONSOLE" FontSize="11" FontWeight="Bold"/></Button>
+              <!-- the Time object's speed graph, opened from its Inspector ("Open in Bottom Panel") -->
+              <Button Name="BtnTabSpeed" Classes="panelTab" IsVisible="False" Click="BottomTabSpeed_Click"><TextBlock Name="TxtSpeedTab" Text="SPEED GRAPH" FontSize="11" FontWeight="Bold"/></Button>
+            </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0" Spacing="2">
+          <StackPanel Name="ConsoleActions" IsVisible="False" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Classes="winChromeButton" Padding="8,2" Margin="0,0,2,0" Click="SelectAllTerminal_Click">
+              <TextBlock Text="SELECT ALL" FontSize="9" FontWeight="Bold"/>
+            </Button>
+            <Button Classes="winChromeButton" Padding="8,2" Margin="0,0,2,0" Click="CopyTerminal_Click">
+              <TextBlock Text="COPY" FontSize="9" FontWeight="Bold"/>
+            </Button>
+            <Button Classes="winChromeButton" Padding="8,2" Click="ClearTerminal_Click">
+              <TextBlock Text="CLEAR" FontSize="9" FontWeight="Bold"/>
+            </Button>
+          </StackPanel>
+          </StackPanel>
+          </Grid>
+
+        <Border Name="BottomSpeedPage" Grid.Row="1" IsVisible="False" Margin="10,0,10,6"/>
+        <!-- TIMELINE -->
+        <Grid Name="BottomConsolePage" Grid.Row="1" IsVisible="False">
+        <ScrollViewer Name="TerminalScroller" Padding="10,2,10,6">
+          <TextBox Name="TerminalTextBox" Background="Transparent" BorderThickness="0" Foreground="#888899"
+                   FontSize="11" FontFamily="Consolas" TextWrapping="Wrap" IsReadOnly="True" AcceptsReturn="True"/>
+        </ScrollViewer>
+        </Grid>
+        <DockPanel Name="BottomTimelinePage" Grid.Row="1" Margin="10,0,10,6">
+          <!-- Playback controls centred and 25% larger; frame / range fields sit on the left. -->
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,*">
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="3">
+            <Button Classes="winChromeButton" Width="33" Height="28" ToolTip.Tip="Jump to start (Shift+Left)" Click="BtnJumpStart_Click">
+              <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_skip_back.svg" Width="13" Height="13" Foreground="#C8C8D8"/>
+            </Button>
+            <Button Classes="winChromeButton" Width="33" Height="28" ToolTip.Tip="Previous keyframe (Down)" Click="BtnPrevKey_Click">
+              <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_key_prev.svg" Width="15" Height="15" Foreground="#C8C8D8"/>
+            </Button>
+            <Button Name="BtnPlayPause" Classes="winChromeButton" Width="38" Height="28" ToolTip.Tip="Play / Pause (Space)" Click="BtnPlayPause_Click">
+              <local:SvgIcon Name="TxtPlayPause" Source="avares://HENGINE/resources/svg/xoeris_play.svg" Width="13" Height="13" Foreground="{StaticResource AccentYellowBrush}"/>
+            </Button>
+            <Button Classes="winChromeButton" Width="33" Height="28" ToolTip.Tip="Next keyframe (Up)" Click="BtnNextKey_Click">
+              <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_key_next.svg" Width="15" Height="15" Foreground="#C8C8D8"/>
+            </Button>
+            <Button Classes="winChromeButton" Width="33" Height="28" ToolTip.Tip="Jump to end (Shift+Right)" Click="BtnJumpEnd_Click">
+              <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_skip_forward.svg" Width="13" Height="13" Foreground="#C8C8D8"/>
+            </Button>
+            <Button Name="BtnStop" Classes="winChromeButton" Width="33" Height="28" Margin="0,0,8,0" ToolTip.Tip="Stop and go to the start frame" Click="BtnStop_Click">
+              <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_stop.svg" Width="12" Height="12" Foreground="#FF5F5F"/>
+            </Button>
+            <ToggleButton Name="BtnAutoKey" Width="28" Height="28" Padding="0" ToolTip.Tip="Auto Keying: transform edits insert keyframes at the current frame">
+              <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_record.svg" Width="14" Height="14" Foreground="#FF5F5F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </ToggleButton>
+            <Button FontSize="12.5" Height="28" Padding="8,3" Click="BtnInsertKey_Click" ToolTip.Tip="Insert keyframe on the selected object: Location, Rotation, Scale (I)">
+              <StackPanel Orientation="Horizontal" Spacing="5"><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_key.svg" Width="12" Height="12"/><TextBlock Text="Key" VerticalAlignment="Center"/></StackPanel>
+            </Button>
+            <Button FontSize="12.5" Height="28" Padding="8,3" Click="BtnDeleteKey_Click" ToolTip.Tip="Delete keyframe at the current frame (Alt+I)"><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_key_empty.svg" Width="12" Height="12"/></Button>
+          </StackPanel>
+          <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Spacing="6">
+            <TextBlock Text="FRAME" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
+            <NumericUpDown Name="NumFrame" Minimum="-100000" Maximum="100000" Value="1" Increment="1" FormatString="0" Width="54" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumFrame_ValueChanged"/>
+          </StackPanel>
+<StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="6">
+            <TextBlock Text="START" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
+            <NumericUpDown Name="NumFrameStart" Minimum="-100000" Maximum="100000" Value="1" Increment="1" FormatString="0" Width="48" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumRange_ValueChanged"/>
+            <TextBlock Text="END" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
+            <NumericUpDown Name="NumFrameEnd" Minimum="-100000" Maximum="100000" Value="250" Increment="1" FormatString="0" Width="48" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumRange_ValueChanged"/>
+            <ComboBox Name="ComboFps" FontSize="9" Width="64" Height="21" MinHeight="21" Padding="8,0,4,0" VerticalContentAlignment="Center" ToolTip.Tip="Frame rate (fps)" SelectionChanged="ComboFps_SelectionChanged"/>
+          </StackPanel>
+          </Grid>
+          <local:TimelineControl Name="AnimTimeline" Margin="0,6,0,0"/>
+        </DockPanel>
+
+        <!-- SCULPT (Blender's Sculpt Mode header + brush shelf; ThreeDEditorWindow.BottomPanel.cs / Sculpt code) -->
+        <ScrollViewer Name="BottomSculptPage" Grid.Row="1" IsVisible="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="10,2,10,8" Spacing="6">
+            <WrapPanel Orientation="Horizontal">
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4" VerticalAlignment="Center" IsVisible="False">
+                <TextBlock Text="SCULPT MODE" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black" VerticalAlignment="Center"/>
+                <ToggleSwitch Name="ChkSculpt" OnContent="On" OffContent="Off" FontSize="11" IsCheckedChanged="ChkSculpt_Changed"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4" VerticalAlignment="Center">
+                <TextBlock Name="TxtSculptBrush" Text="Draw" Foreground="#F0F0F5" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" MinWidth="70"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4" VerticalAlignment="Center">
+                <TextBlock Text="Radius" Foreground="#F0F0F5" FontSize="11" VerticalAlignment="Center"/>
+                <Slider Name="SliderSculptRadius" Width="110" Minimum="0.01" Maximum="2" Value="0.25" VerticalAlignment="Center" ValueChanged="SliderSculpt_ValueChanged"/>
+                <TextBlock Name="TxtSculptRadius" Text="0.25" Foreground="{StaticResource AccentYellowBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Width="34"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4" VerticalAlignment="Center">
+                <TextBlock Text="Strength" Foreground="#F0F0F5" FontSize="11" VerticalAlignment="Center"/>
+                <Slider Name="SliderSculptStrength" Width="110" Minimum="0.01" Maximum="1" Value="0.5" VerticalAlignment="Center" ValueChanged="SliderSculpt_ValueChanged"/>
+                <TextBlock Name="TxtSculptStrength" Text="0.50" Foreground="{StaticResource AccentYellowBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Width="34"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4" VerticalAlignment="Center">
+                <TextBlock Text="Falloff" Foreground="#F0F0F5" FontSize="11" VerticalAlignment="Center"/>
+                <ComboBox Name="ComboSculptFalloff" SelectedIndex="0" FontSize="11" Width="110" SelectionChanged="ComboSculptFalloff_SelectionChanged">
+                  <ComboBoxItem Content="Smooth"/>
+                  <ComboBoxItem Content="Sphere"/>
+                  <ComboBoxItem Content="Root"/>
+                  <ComboBoxItem Content="Sharp"/>
+                  <ComboBoxItem Content="Linear"/>
+                  <ComboBoxItem Content="Constant"/>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4" VerticalAlignment="Center">
+                <TextBlock Text="Auto-smooth" Foreground="#F0F0F5" FontSize="11" VerticalAlignment="Center"/>
+                <Slider Name="SliderSculptAutosmooth" Width="90" Minimum="0" Maximum="1" Value="0" VerticalAlignment="Center" ValueChanged="SliderSculpt_ValueChanged"/>
+                <TextBlock Name="TxtSculptAutosmooth" Text="0.00" Foreground="{StaticResource AccentYellowBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Width="34"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,14,4" VerticalAlignment="Center">
+                <TextBlock Text="Symmetry" Foreground="#F0F0F5" FontSize="11" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                <ToggleButton Name="BtnSculptSymX" Content="X" FontSize="11" Width="28" IsChecked="True" IsCheckedChanged="SculptToggle_Changed"/>
+                <ToggleButton Name="BtnSculptSymY" Content="Y" FontSize="11" Width="28" IsCheckedChanged="SculptToggle_Changed"/>
+                <ToggleButton Name="BtnSculptSymZ" Content="Z" FontSize="11" Width="28" IsCheckedChanged="SculptToggle_Changed"/>
+              </StackPanel>
+              <CheckBox Name="ChkSculptFrontOnly" Content="Front faces only" IsChecked="True" Foreground="#F0F0F5" FontSize="11" Margin="0,0,14,4" VerticalAlignment="Center" IsCheckedChanged="SculptToggle_Changed"/>
+              <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,14,4" VerticalAlignment="Center">
+                <TextBlock Text="Mask" Foreground="#F0F0F5" FontSize="11" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                <Button Content="Clear" FontSize="10.5" Padding="6,2" Tag="clear" Click="SculptMask_Click" ToolTip.Tip="Alt+M"/>
+                <Button Content="Invert" FontSize="10.5" Padding="6,2" Tag="invert" Click="SculptMask_Click" ToolTip.Tip="Ctrl+I"/>
+                <Button Content="Fill" FontSize="10.5" Padding="6,2" Tag="fill" Click="SculptMask_Click"/>
+                <Button Content="Smooth" FontSize="10.5" Padding="6,2" Tag="smooth" Click="SculptMask_Click"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4" VerticalAlignment="Center">
+                <TextBlock Text="Voxel size" Foreground="#F0F0F5" FontSize="11" VerticalAlignment="Center"/>
+                <Slider Name="SliderSculptVoxel" Width="90" Minimum="0.01" Maximum="0.3" Value="0.05" VerticalAlignment="Center" ValueChanged="SliderSculptVoxel_ValueChanged"/>
+                <TextBlock Name="TxtSculptVoxel" Text="0.05" Foreground="{StaticResource AccentYellowBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Width="34"/>
+                <Button Name="BtnSculptRemesh" Content="Voxel Remesh" FontSize="11" Click="BtnSculptRemesh_Click" ToolTip.Tip="Even triangles at the voxel size, for more sculpting detail (Ctrl+R in Blender). Bakes the modifier stack."/>
+                <Button Name="BtnSculptSubdivide" Content="Subdivide" FontSize="11" Click="BtnSculptSubdivide_Click" ToolTip.Tip="One Catmull-Clark level baked into the mesh (4x the faces). Bakes the modifier stack."/>
+              </StackPanel>
+            </WrapPanel>
+            <!-- brush shelf -->
+            <WrapPanel Name="SculptBrushPanel"/>
+            <TextBlock Text="Drag on the selected object. Ctrl inverts, Shift smooths. Keys: X Draw, C Clay Strips, L Layer, I Inflate, S Smooth, T Flatten, P Pinch, G Grab, K Snake Hook, M Mask, [ ] radius, Shift+[ ] strength, Alt+M clear mask, Ctrl+I invert mask."
+                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" TextWrapping="Wrap"/>
+          </StackPanel>
+        </ScrollViewer>
+
+
+          <!-- ANIMATION / NODE: the Graph Editor and the Geometry Nodes editor live here while their mode is on -->
+          <Border Name="BottomHostPage" Grid.Row="1" IsVisible="False" ClipToBounds="True"/>
+        </Grid>
+      </Border>
+
+
+      <!-- CONSOLE (always on) -->
+
+      <!-- SPLITTER: Viewport | Inspector (and Mode panel | Console below) -->
+      <GridSplitter Grid.Column="2" Grid.RowSpan="3" Classes="panelSplitterV"
+                    ResizeBehavior="PreviousAndNext"
+                    ShowsPreview="False"
+                    ZIndex="6"/>
+
+      <!-- LEFT ACTIVITY BAR: tools (HIDE LeftSidebar style) -->
+      <Border Name="LeftActivityBar" Grid.Column="0" Grid.RowSpan="3" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0,0,1,0">
+        <StackPanel Margin="0,4,0,0" Spacing="4">
+                <RadioButton Name="RadSelect" Classes="activity" GroupName="GizmoToolGroup" IsChecked="True" IsCheckedChanged="GizmoMode_CheckedChanged" ToolTip.Tip="Select (W)">
+                  <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_tool_select.svg" Width="16" Height="16"/>
+                </RadioButton>
+                <RadioButton Name="RadTranslate" Classes="activity" GroupName="GizmoToolGroup" IsCheckedChanged="GizmoMode_CheckedChanged" ToolTip.Tip="Move (G)">
+                  <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_tool_move.svg" Width="16" Height="16"/>
+                </RadioButton>
+                <RadioButton Name="RadRotate" Classes="activity" GroupName="GizmoToolGroup" IsCheckedChanged="GizmoMode_CheckedChanged" ToolTip.Tip="Rotate (R)">
+                  <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_tool_rotate.svg" Width="16" Height="16"/>
+                </RadioButton>
+                <RadioButton Name="RadScale" Classes="activity" GroupName="GizmoToolGroup" IsCheckedChanged="GizmoMode_CheckedChanged" ToolTip.Tip="Scale (S)">
+                  <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_tool_scale.svg" Width="16" Height="16"/>
+                </RadioButton>
+                <Border Height="1" Margin="8,6" Background="#4A4A4A"/>
+                <Button Classes="activity" Click="BtnGreasePencil_Click" ToolTip.Tip="Annotate (Grease Pencil draw)">
+                  <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_tool_annotate.svg" Width="16" Height="16"/>
+                </Button>
+                <Button Classes="activity" ToolTip.Tip="Add object">
+                  <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_tool_add.svg" Width="16" Height="16"/>
+                  <Button.Flyout>
+                    <MenuFlyout Placement="RightEdgeAlignedTop">
+                      <MenuItem Header="Cube" Tag="cube" Click="BtnAddObject_Click"/>
+                      <MenuItem Header="UV Sphere" Tag="sphere" Click="BtnAddObject_Click"/>
+                      <MenuItem Header="Cylinder" Tag="cylinder" Click="BtnAddObject_Click"/>
+                      <MenuItem Header="Cone" Tag="cone" Click="BtnAddObject_Click"/>
+                      <MenuItem Header="Plane" Tag="plane" Click="BtnAddObject_Click"/>
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+              </StackPanel>
+      </Border>
+
+      <!-- RIGHT SIDE PANEL: Hierarchy over Inspector (inside gold gradient border, like HIDE's SidebarContainer) -->
+      <Border Grid.Column="3" Grid.RowSpan="3" ClipToBounds="True" Background="#181818" local:PanelGradient.Enabled="True" local:PanelGradient.Span="1.0" BorderThickness="1,1,1,0" Margin="2,2,2,0">
+      <Grid Name="RightSidePanel" Background="#181818">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="230" MinHeight="90"/>
+          <RowDefinition Height="4"/>
+          <RowDefinition Height="*" MinHeight="160"/>
+          <RowDefinition Height="0"/>   <!-- Grease Pencil splitter + panel: opened below the Inspector while Grease Pencil is active -->
+          <RowDefinition Height="0"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0">
+              <Grid>
+                <!-- HIERARCHY view (activity bar: Hierarchy icon) -->
+                <Grid Name="HierarchyView">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
+                  <Border Grid.Row="0" Padding="14,0,6,0" Height="28" Background="Transparent" BorderThickness="0">
+                    <DockPanel>
+                      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                        <Button Name="BtnAddObject" Padding="6,2" ToolTip.Tip="Add object">
+                          <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_add.svg" Width="10" Height="10"/>
+                          <Button.Flyout>
+                            <MenuFlyout>
+                              <MenuItem Header="Cube" Tag="cube" Click="BtnAddObject_Click"/>
+                              <MenuItem Header="Sphere" Tag="sphere" Click="BtnAddObject_Click"/>
+                              <MenuItem Header="Cylinder" Tag="cylinder" Click="BtnAddObject_Click"/>
+                              <MenuItem Header="Cone" Tag="cone" Click="BtnAddObject_Click"/>
+                              <MenuItem Header="Plane" Tag="plane" Click="BtnAddObject_Click"/>
+                              <Separator/>
+                              <MenuItem Header="Light">
+                                <MenuItem Header="Directional" Tag="directional" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Point" Tag="light:Point" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Sun" Tag="light:Sun" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Spot" Tag="light:Spot" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Area" Tag="light:Area" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Moon" Tag="weather:moon" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                              <MenuItem Header="Camera" Tag="camera" Click="BtnAddObject_Click"/>
+                              <MenuItem Header="Sky Atmosphere" Tag="sky" Click="BtnAddObject_Click"/>
+                              <MenuItem Header="Weather">
+                                <MenuItem Header="Rain" Tag="weather:rain" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Snow" Tag="weather:snow" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Lightning" Tag="weather:lightning" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Fog" Tag="weather:fog" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Tornado" Tag="weather:tornado" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Storm" Tag="weather:storm" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                              <MenuItem Header="Physics">
+                                <MenuItem Header="Gravity" Tag="weather:gravity" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Wind" Tag="weather:wind" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Time" Tag="weather:time" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                              <MenuItem Header="World">
+                                <MenuItem Header="Ocean" Tag="world:Ocean" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Mountain" Tag="world:Mountain" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Landscape" Tag="world:Landscape" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                              <MenuItem Header="VFX">
+                                <MenuItem Header="Lightning" Tag="vfx:Lightning" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Fire" Tag="vfx:Fire" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Water" Tag="vfx:Water" Click="BtnAddObject_Click"/>
+                                <MenuItem Header="Wind" Tag="vfx:Wind" Click="BtnAddObject_Click"/>
+                              </MenuItem>
+                            </MenuFlyout>
+                          </Button.Flyout>
+                        </Button>
+                        <Button Padding="6,2" Click="BtnAddScene_Click" ToolTip.Tip="Add scene"><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_scene.svg" Width="10" Height="10"/></Button>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="-6,0,0,0">
+                        <Button Classes="panelTab" Click="SidePanelTab_Click" CommandParameter="hierarchy"><TextBlock Name="TxtTabHierarchy" Text="HIERARCHY" Foreground="#FFC94A" FontSize="11" FontWeight="Bold"/></Button>
+                        <Button Classes="panelTab" Click="SidePanelTab_Click" CommandParameter="assets"><TextBlock Name="TxtTabAssets" Text="ASSETS" Foreground="#888888" FontSize="11" FontWeight="Bold"/></Button>
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                  <TreeView Name="HierarchyTree" Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="4" FontSize="12"
+                            SelectionMode="Multiple" SelectionChanged="Hierarchy_SelectionChanged" KeyDown="Hierarchy_KeyDown" DoubleTapped="Hierarchy_DoubleTapped">
+                    <TreeView.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="Rename" InputGesture="F2" Click="HierarchyRename_Click"/>
+                        <MenuItem Header="Duplicate" InputGesture="Ctrl+D" Click="BtnDuplicateObject_Click"/>
+                        <MenuItem Header="Delete" InputGesture="Delete" Click="HierarchyDelete_Click"/>
+                      </ContextMenu>
+                    </TreeView.ContextMenu>
+                    <TreeViewItem Name="SceneRootNode" Header="Current Scene" IsExpanded="True" Foreground="#F0F0F5">
+                      <!-- mesh objects are inserted here by RebuildHierarchy -->
+                      <TreeViewItem Name="CameraNode" Header="Camera" Foreground="#888899"/>
+                      <TreeViewItem Name="LightNode" Header="Directional Light" Foreground="#888899"/>
+                      <TreeViewItem Name="SkyNode" Header="Sky Atmosphere" Foreground="#888899"/>
+                      <TreeViewItem Name="RainNode" Header="Rain" Foreground="#888899" IsVisible="False"/>
+                      <TreeViewItem Name="SnowNode" Header="Snow" Foreground="#888899" IsVisible="False"/>
+                      <TreeViewItem Name="LightningNode" Header="Lightning" Foreground="#888899" IsVisible="False"/>
+                      <TreeViewItem Name="FogNode" Header="Fog" Foreground="#888899" IsVisible="False"/>
+                      <TreeViewItem Name="WindNode" Header="Wind" Foreground="#888899" IsVisible="False"/>
+                      <TreeViewItem Name="MoonNode" Header="Moon" Foreground="#888899"/>
+                      <TreeViewItem Name="GravityNode" Header="Gravity" Foreground="#888899" IsVisible="False"/>
+                      <TreeViewItem Name="TornadoNode" Header="Tornado" Foreground="#888899" IsVisible="False"/>
+                      <TreeViewItem Name="StormNode" Header="Storm" Foreground="#888899" IsVisible="False"/>
+                      <TreeViewItem Name="TimeNode" Header="Time" Foreground="#888899" IsVisible="False"/>
+                    </TreeViewItem>
+                  </TreeView>
+                </Grid>
+                <!-- ASSETS view: the Asset Browser docked as a sibling tab of HIERARCHY (ThreeDEditorWindow.Assets.cs) -->
+                <Grid Name="AssetsView" IsVisible="False">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
+                  <Border Grid.Row="0" Padding="14,0,6,0" Height="28" Background="Transparent" BorderThickness="0">
+                    <DockPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="-6,0,0,0">
+                        <Button Classes="panelTab" Click="SidePanelTab_Click" CommandParameter="hierarchy"><TextBlock Name="TxtTabHierarchy2" Text="HIERARCHY" Foreground="#FFC94A" FontSize="11" FontWeight="Bold"/></Button>
+                        <Button Classes="panelTab" Click="SidePanelTab_Click" CommandParameter="assets"><TextBlock Name="TxtTabAssets2" Text="ASSETS" Foreground="#888888" FontSize="11" FontWeight="Bold"/></Button>
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                  <Border Name="AssetsHost" Grid.Row="1"/>
+                </Grid>
+                <!-- SCRIPTS view (activity bar: Scripts icon): standalone game script assets, Unity-style -->
+                <Grid Name="ScriptsView" IsVisible="False">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
+                  <Border Grid.Row="0" Padding="14,0,6,0" Height="28" Background="Transparent" BorderThickness="0">
+                    <DockPanel>
+                      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                        <Button Padding="6,2" Click="BtnNewScript_Click" ToolTip.Tip="New script">
+                          <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_add.svg" Width="10" Height="10"/>
+                        </Button>
+                        <Button Padding="6,2" Click="BtnDuplicateScript_Click" ToolTip.Tip="Duplicate selected script">
+                          <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_files.svg" Width="10" Height="10"/>
+                        </Button>
+                        <Button Padding="6,2" Click="BtnDeleteScript_Click" ToolTip.Tip="Delete selected script">
+                          <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_remove.svg" Width="10" Height="10"/>
+                        </Button>
+                      </StackPanel>
+                      <TextBlock Text="SCRIPTS" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                  </Border>
+                  <TreeView Name="ScriptAssetList" Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="4" FontSize="12"
+                            SelectionMode="Single" SelectionChanged="ScriptAssetList_SelectionChanged"/>
+                </Grid>
+              </Grid>
+            </Border>
+        <GridSplitter Grid.Row="1" Classes="panelSplitterH" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="5"/>
+        <Border Grid.Row="2" Name="InspectorPanel" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <!-- Inspector header (matches Hierarchy header) -->
+                <Border Grid.Row="0" Padding="16,0,6,0" Height="36" Background="Transparent" BorderThickness="0">
+                  <TextBlock Text="Inspector" Foreground="#F2F2F4" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </Border>
+
+                <!-- NO SELECTION PANEL -->
+                <StackPanel Name="NoSelectionPanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Text="NO ENTITY SELECTED" Foreground="#333344" FontSize="10" FontWeight="Black" HorizontalAlignment="Center"/>
+                  <TextBlock Text="Select an object from hierarchy to view properties" Foreground="#22222A" FontSize="9" Margin="0,4,0,0" HorizontalAlignment="Center" TextAlignment="Center"/>
+                </StackPanel>
+
+                <!-- MESH INSPECTOR PANEL (Cube) -->
+                <ScrollViewer Name="MeshInspectorPanel" Grid.Row="1" IsVisible="False"
+                              x:DataType="bridge:MeshInfoViewModel">
+                  <StackPanel Spacing="0">
+                    <!-- Object header card -->
+                    <Border Background="#0E0E1A" Padding="10,8" Margin="0,0,0,2" BorderBrush="#1A1A28" BorderThickness="0,0,0,1">
+                      <StackPanel>
+                        <TextBlock Name="TxtMeshName" Text="Cube" Foreground="#F0F0F5" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock Name="TxtMeshKind" Text="Cube mesh object" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </Border>
+
+                    <!-- TRANSFORM SECTION -->
+                    <Expander Name="TransformBorder" Classes="inspectorSection" Tag="tab:object"
+                              x:DataType="bridge:TransformViewModel">
+                      <Expander.Header>
+                        <TextBlock Text="TRANSFORM  (glm/Imath)" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+
+            <TextBlock Text="Position" Foreground="#A4A4AD" FontSize="11.5" Margin="0,2,0,6"/>
+            <Grid ColumnDefinitions="*,6,*,6,*" Margin="0,0,0,14">
+            <local:XimeWell Grid.Column="0">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="X" Foreground="#FF5F5F" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding PosX, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="m" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            <local:XimeWell Grid.Column="2">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="Y" Foreground="#5FFF5F" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding PosY, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="m" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            <local:XimeWell Grid.Column="4">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="Z" Foreground="#7F8FFF" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding PosZ, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="m" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            </Grid>
+            <TextBlock Text="Rotation" Foreground="#A4A4AD" FontSize="11.5" Margin="0,2,0,6"/>
+            <Grid ColumnDefinitions="*,6,*,6,*" Margin="0,0,0,14">
+            <local:XimeWell Grid.Column="0">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="X" Foreground="#FF5F5F" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding RotX, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="°" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            <local:XimeWell Grid.Column="2">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="Y" Foreground="#5FFF5F" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding RotY, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="°" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            <local:XimeWell Grid.Column="4">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="Z" Foreground="#7F8FFF" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding RotZ, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="°" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            </Grid>
+            <TextBlock Text="Scale" Foreground="#A4A4AD" FontSize="11.5" Margin="0,2,0,6"/>
+            <Grid ColumnDefinitions="*,6,*,6,*" Margin="0,0,0,14">
+            <local:XimeWell Grid.Column="0">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="X" Foreground="#FF5F5F" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding ScaleX, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="×" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            <local:XimeWell Grid.Column="2">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="Y" Foreground="#5FFF5F" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding ScaleY, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="×" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            <local:XimeWell Grid.Column="4">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="Z" Foreground="#7F8FFF" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Grid.Column="1" Classes="bare" Text="{Binding ScaleZ, StringFormat={}{0:F2}, Mode=TwoWay}" FontSize="12" Foreground="#E6E6EA" Background="Transparent" BorderThickness="0" MinHeight="0" Height="30" Padding="0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="×" Foreground="#8C8C96" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/>
+              </Grid>
+            </local:XimeWell>
+            </Grid>
+            <StackPanel IsVisible="False">
+              <local:XimeProgressBar Name="SliderPosX" Grid.Row="0" Grid.Column="1" Minimum="-10" Maximum="10" Value="{Binding PosX, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,0" Height="20"/>
+              <local:XimeProgressBar Name="SliderPosY" Grid.Row="1" Grid.Column="1" Minimum="-10" Maximum="10" Value="{Binding PosY, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,5,6,0" Height="20"/>
+              <local:XimeProgressBar Name="SliderPosZ" Grid.Row="2" Grid.Column="1" Minimum="-10" Maximum="10" Value="{Binding PosZ, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,5,6,0" Height="20"/>
+              <local:XimeProgressBar Name="SliderRotX" Grid.Row="0" Grid.Column="1" Minimum="-180" Maximum="180" Value="{Binding RotX, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,0" Height="20"/>
+              <local:XimeProgressBar Name="SliderRotY" Grid.Row="1" Grid.Column="1" Minimum="-180" Maximum="180" Value="{Binding RotY, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,5,6,0" Height="20"/>
+              <local:XimeProgressBar Name="SliderRotZ" Grid.Row="2" Grid.Column="1" Minimum="-180" Maximum="180" Value="{Binding RotZ, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,5,6,0" Height="20"/>
+              <local:XimeProgressBar Name="SliderScaleX" Grid.Row="0" Grid.Column="1" Minimum="0.05" Maximum="5" Value="{Binding ScaleX, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,0" Height="20"/>
+              <local:XimeProgressBar Name="SliderScaleY" Grid.Row="1" Grid.Column="1" Minimum="0.05" Maximum="5" Value="{Binding ScaleY, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,5,6,0" Height="20"/>
+              <local:XimeProgressBar Name="SliderScaleZ" Grid.Row="2" Grid.Column="1" Minimum="0.05" Maximum="5" Value="{Binding ScaleZ, Mode=TwoWay}" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Margin="6,5,6,0" Height="20"/>
+            </StackPanel>
+                        <TextBlock Text="C++/CLI Mat4 Reprojection active." Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" FontStyle="Italic" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- PROJECT -->
+                    <Expander Classes="inspectorSection" Tag="tab:scene">
+                      <Expander.Header>
+                        <TextBlock Text="PROJECT" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4">
+                          <Button Content="Open..." FontSize="10" Click="BtnOpenProject_Click" ToolTip.Tip="Ctrl+O"/>
+                          <Button Content="Save" FontSize="10" Click="BtnSaveProject_Click" ToolTip.Tip="Ctrl+S"/>
+                          <Button Content="Save As..." FontSize="10" Click="BtnSaveProjectAs_Click"/>
+                        </StackPanel>
+                        <TextBlock Name="TxtProjectStatus" Text="Unsaved project" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,4">
+                          <Button Name="BtnUndo3D" Content="Undo" FontSize="10" IsEnabled="False" Click="BtnUndo3D_Click" ToolTip.Tip="Ctrl+Z"/>
+                          <Button Name="BtnRedo3D" Content="Redo" FontSize="10" IsEnabled="False" Click="BtnRedo3D_Click" ToolTip.Tip="Ctrl+Y / Ctrl+Shift+Z"/>
+                        </StackPanel>
+                        <TextBlock Name="TxtHistory" Text="No changes to undo" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- MODIFIERS (Blender-style stack; built in ThreeDEditorWindow.Modifiers.cs) -->
+                    <Expander Classes="inspectorSection" Tag="tab:modifiers">
+                      <Expander.Header>
+                        <DockPanel LastChildFill="False" HorizontalAlignment="Stretch" Width="200">
+                          <TextBlock DockPanel.Dock="Left" Text="MODIFIERS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black" VerticalAlignment="Center"/>
+                          <Button DockPanel.Dock="Right" Name="BtnAddModifier" Content="+ Add" FontSize="10" Padding="6,2" Margin="0,0,0,0"/>
+                        </DockPanel>
+                      </Expander.Header>
+                      <StackPanel Spacing="6">
+                        <TextBlock Name="TxtModifierInfo" Text="No modifiers. The mesh is its base cage." Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" TextWrapping="Wrap"/>
+                        <StackPanel Name="ModifierList" Spacing="6"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- SHAPE KEYS + DRIVERS (ThreeDEditorWindow.ShapeKeys.cs) -->
+                    <Expander Classes="inspectorSection" Tag="tab:data">
+                      <Expander.Header>
+                        <TextBlock Text="SHAPE KEYS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <StackPanel Name="ShapeKeysPanel" Spacing="4"/>
+                      </StackPanel>
+                    </Expander>
+                    <Expander Classes="inspectorSection" Tag="tab:object">
+                      <Expander.Header>
+                        <TextBlock Text="DRIVERS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <StackPanel Name="DriversPanel" Spacing="4"/>
+                      </StackPanel>
+                    </Expander>
+                    <!-- GAME SCRIPTS (Unity-style separated assets; ThreeDEditorWindow.Scripting.cs) -->
+                    <Expander Classes="inspectorSection" Tag="tab:object">
+                      <Expander.Header>
+                        <TextBlock Text="SCRIPTS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <StackPanel Name="ScriptPanel" Spacing="4"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- PARTICLES (ThreeDEditorWindow.Particles.cs) -->
+                    <Expander Classes="inspectorSection" Tag="tab:particles">
+                      <Expander.Header>
+                        <TextBlock Text="PARTICLES" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <StackPanel Name="ParticlesPanel"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- PHYSICS (ThreeDEditorWindow.Physics.cs) -->
+                    <Expander Classes="inspectorSection" Tag="tab:physics">
+                      <Expander.Header>
+                        <TextBlock Text="PHYSICS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <StackPanel Name="PhysicsPanel"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- RIGGING (ThreeDEditorWindow.Rig.cs) -->
+                    <Expander Classes="inspectorSection" Tag="tab:data">
+                      <Expander.Header>
+                        <TextBlock Text="RIGGING" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <StackPanel Name="RigPanel"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- UV MAPPING (ThreeDEditorWindow.UV.cs) -->
+                    <Expander Classes="inspectorSection" Tag="tab:data">
+                      <Expander.Header>
+                        <DockPanel LastChildFill="False" HorizontalAlignment="Stretch" Width="200">
+                          <TextBlock DockPanel.Dock="Left" Text="UV MAPPING" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black" VerticalAlignment="Center"/>
+                          <Button DockPanel.Dock="Right" Content="UV Editor..." FontSize="10" Padding="6,2" Click="BtnUVEditor_Click"/>
+                        </DockPanel>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <WrapPanel>
+                          <Button Content="Smart UV Project" Tag="smart" FontSize="10" Padding="6,2" Margin="0,0,4,4" Click="UVOp_Click" ToolTip.Tip="Charts by face angle, packed (U > Smart UV Project)"/>
+                          <Button Content="Cube" Tag="cube" FontSize="10" Padding="6,2" Margin="0,0,4,4" Click="UVOp_Click" ToolTip.Tip="Cube projection"/>
+                          <Button Content="Cylinder" Tag="cylinder" FontSize="10" Padding="6,2" Margin="0,0,4,4" Click="UVOp_Click" ToolTip.Tip="Cylinder projection around Y"/>
+                          <Button Content="Sphere" Tag="sphere" FontSize="10" Padding="6,2" Margin="0,0,4,4" Click="UVOp_Click" ToolTip.Tip="Sphere projection"/>
+                          <Button Content="Top" Tag="planar_y" FontSize="10" Padding="6,2" Margin="0,0,4,4" Click="UVOp_Click" ToolTip.Tip="Project from the top"/>
+                          <Button Content="Front" Tag="planar_z" FontSize="10" Padding="6,2" Margin="0,0,4,4" Click="UVOp_Click" ToolTip.Tip="Project from the front"/>
+                          <Button Content="Reset" Tag="reset" FontSize="10" Padding="6,2" Margin="0,0,4,4" Click="UVOp_Click" ToolTip.Tip="Every face fills the whole UV square"/>
+                          <Button Content="Pack" Tag="pack" FontSize="10" Padding="6,2" Margin="0,0,4,4" Click="UVOp_Click" ToolTip.Tip="Pack islands into the square"/>
+                        </WrapPanel>
+                        <CheckBox Name="ChkUVChecker" Content="UV grid preview in viewport" Foreground="#F0F0F5" FontSize="10" IsCheckedChanged="ChkUVChecker_Changed"
+                                  ToolTip.Tip="Shows a UV test grid on plain-colour objects: squares should look square and even"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- MESH STATS + SCULPT (the old fixed subdivide / boolean / remesh controls are hidden: they're modifiers now) -->
+                    <Expander Classes="inspectorSection" Tag="tab:data">
+                      <Expander.Header>
+                        <TextBlock Text="MESH &amp; SCULPT" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <StackPanel IsVisible="False">
+                        <TextBlock Text="SUBDIVIDE &amp; SMOOTH (LIBIGL)" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black" Margin="0,0,0,10"/>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Subdivision Level:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="105"/>
+                          <local:XimeProgressBar Name="SliderSubdivision" Minimum="0" Maximum="5" Value="0" Step="1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" ValueChanged="SliderSubdivision_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Smooth Passes:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="105"/>
+                          <local:XimeProgressBar Name="SliderSmooth" Minimum="0" Maximum="20" Value="0" Step="1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" ValueChanged="SliderSmooth_ValueChanged"
+                                                  ToolTip.Tip="Laplacian smoothing (libigl) - rounds the subdivided mesh; needs Subdivision Level 1+ to have vertices to move"/>
+                        </DockPanel>
+                        </StackPanel>
+                        <TextBlock Text="EVALUATED MESH" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black" Margin="0,0,0,6"/>
+                        <DockPanel Margin="0,4">
+                          <TextBlock Text="Vertices:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
+                          <TextBlock Name="TxtVertexCount" Text="{Binding VertexCount}" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,4">
+                          <TextBlock Text="Faces:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
+                          <TextBlock Name="TxtFaceCount" Text="{Binding FaceCount}" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <StackPanel IsVisible="False">
+                        <TextBlock Text="BOOLEAN (MANIFOLD) - SPHERE CUTTER AT CORNER" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black" Margin="0,4,0,8"/>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Operation:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                          <ComboBox Name="ComboBooleanOp" SelectedIndex="0" FontSize="10" HorizontalAlignment="Stretch" SelectionChanged="ComboBooleanOp_SelectionChanged">
+                            <ComboBoxItem Content="None"/>
+                            <ComboBoxItem Content="Union"/>
+                            <ComboBoxItem Content="Difference"/>
+                            <ComboBoxItem Content="Intersection"/>
+                          </ComboBox>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Cutter Radius:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="80"/>
+                          <local:XimeProgressBar Name="SliderCutterRadius" Minimum="0.2" Maximum="1.8" Value="0.8" Step="0.1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" ValueChanged="SliderCutterRadius_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Cutter X:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="80"/>
+                          <local:XimeProgressBar Name="SliderCutterX" Minimum="-1.5" Maximum="1.5" Value="1" Step="0.1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" ValueChanged="SliderCutterPos_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Cutter Y:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="80"/>
+                          <local:XimeProgressBar Name="SliderCutterY" Minimum="-1.5" Maximum="1.5" Value="1" Step="0.1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" ValueChanged="SliderCutterPos_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Cutter Z:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="80"/>
+                          <local:XimeProgressBar Name="SliderCutterZ" Minimum="-1.5" Maximum="1.5" Value="1" Step="0.1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" ValueChanged="SliderCutterPos_ValueChanged"/>
+                        </DockPanel>
+                        </StackPanel>
+                        <DockPanel Margin="0,4">
+                          <TextBlock Text="Volume:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
+                          <TextBlock Name="TxtMeshVolume" Text="8.000" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <StackPanel IsVisible="False">
+                        <TextBlock Text="REMESH (ISOTROPIC TRIANGLES)" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black" Margin="0,4,0,8"/>
+                        <CheckBox Name="ChkRemesh" Content="Remesh result" Foreground="#F0F0F5" FontSize="10" Margin="0,0,0,6" IsCheckedChanged="ChkRemesh_Changed"/>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Edge Length:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="80"/>
+                          <local:XimeProgressBar Name="SliderRemeshEdge" Minimum="0.05" Maximum="0.5" Value="0.15" Step="0.01" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" ValueChanged="SliderRemeshEdge_ValueChanged"/>
+                        </DockPanel>
+                        </StackPanel>
+                      </StackPanel>
+                    </Expander>
+
+
+                    <Expander Classes="inspectorSection" Tag="tab:material">
+                      <Expander.Header>
+                        <TextBlock Text="SURFACE" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <StackPanel Name="MaterialSurfaceRows" Spacing="4" Margin="0,0,0,8"/>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <Button Name="BtnMaterialGraph" DockPanel.Dock="Left" Content="Open Material Graph" FontSize="10" Click="BtnMaterialGraph_Click" Margin="0,0,8,0"/>
+                          <Button Name="BtnClearMaterial" DockPanel.Dock="Left" Content="Clear" FontSize="10" Click="BtnClearMaterial_Click"/>
+                          <Panel/>
+                        </DockPanel>
+                        <TextBlock Name="TxtMaterialStatus" Text="Plain colour" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </Expander>
+
+                    <Expander Classes="inspectorSection" Tag="tab:particles">
+                      <Expander.Header>
+                        <TextBlock Text="PARTICLE EMITTER (LEGACY)" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <CheckBox Name="ChkParticles" DockPanel.Dock="Left" Content="Enable" Foreground="#F0F0F5" FontSize="10" IsCheckedChanged="ChkParticles_Changed" Margin="0,0,8,0"/>
+                          <Button Name="BtnParticlePlay" DockPanel.Dock="Left" Content="Pause" FontSize="10" Click="BtnParticlePlay_Click" Margin="0,0,6,0"/>
+                          <Button Name="BtnParticleReset" DockPanel.Dock="Left" Content="Restart" FontSize="10" Click="BtnParticleReset_Click"/>
+                          <TextBlock Name="TxtParticleCount" Text="0 live" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Preset:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <ComboBox Name="ComboParticlePreset" SelectedIndex="0" FontSize="10" HorizontalAlignment="Stretch" SelectionChanged="ComboParticlePreset_SelectionChanged">
+                            <ComboBoxItem Content="Sparks"/>
+                            <ComboBoxItem Content="Fire"/>
+                            <ComboBoxItem Content="Smoke"/>
+                            <ComboBoxItem Content="Fountain"/>
+                            <ComboBoxItem Content="Snow"/>
+                          </ComboBox>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Rate/s:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <local:XimeProgressBar Name="SliderParticleRate" Minimum="0" Maximum="1000" Value="120" Step="5" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderParticle_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Speed:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <local:XimeProgressBar Name="SliderParticleSpeed" Minimum="0" Maximum="12" Value="3" Step="0.1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderParticle_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Spread°:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <local:XimeProgressBar Name="SliderParticleSpread" Minimum="0" Maximum="180" Value="20" Step="1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderParticle_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Gravity:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <local:XimeProgressBar Name="SliderParticleGravity" Minimum="-20" Maximum="10" Value="-9.8" Step="0.1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderParticle_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Lifetime:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <local:XimeProgressBar Name="SliderParticleLifetime" Minimum="0.2" Maximum="10" Value="2" Step="0.1" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderParticle_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Size:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <local:XimeProgressBar Name="SliderParticleSize" Minimum="0.01" Maximum="0.6" Value="0.08" Step="0.01" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderParticle_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Height:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <local:XimeProgressBar Name="SliderParticleHeight" Minimum="0" Maximum="4" Value="1.2" Step="0.05" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderParticle_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Start RGBA:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <TextBox Name="TxtParticleColorStart" Text="1, 0.75, 0.25, 1" FontSize="10" LostFocus="ParticleColor_LostFocus" KeyDown="ParticleColor_KeyDown"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="End RGBA:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <TextBox Name="TxtParticleColorEnd" Text="0.9, 0.15, 0.05, 0" FontSize="10" LostFocus="ParticleColor_LostFocus" KeyDown="ParticleColor_KeyDown"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="Blend:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <CheckBox Name="ChkParticleCollide" DockPanel.Dock="Right" Content="Bounce on ground" IsChecked="True" Foreground="#F0F0F5" FontSize="10" Margin="8,0,0,0" IsCheckedChanged="ParticleOption_Changed"/>
+                          <ComboBox Name="ComboParticleBlend" SelectedIndex="0" FontSize="10" HorizontalAlignment="Stretch" SelectionChanged="ComboParticleBlend_SelectionChanged">
+                            <ComboBoxItem Content="Additive"/>
+                            <ComboBoxItem Content="Alpha"/>
+                          </ComboBox>
+                        </DockPanel>
+                      </StackPanel>
+                    </Expander>
+
+
+                    <!-- GOOGLE DRACO COMPRESSION -->
+                    <Expander Classes="inspectorSection" Tag="tab:tool">
+                      <Expander.Header>
+                        <TextBlock Text="DRACO COMPRESSION" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <Button Name="BtnDracoCompress" Classes="viewAllButton" Content="COMPRESS GEOMETRY" Padding="0,10" Click="BtnDracoCompress_Click"/>
+                        <StackPanel Name="DracoStatsPanel" IsVisible="False" Margin="0,10,0,0">
+                          <DockPanel Margin="0,4">
+                            <TextBlock Text="Draco Output Buffer:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
+                            <TextBlock Name="DracoBytesText" Text="-" Foreground="#F0F0F5" FontSize="10" HorizontalAlignment="Right"/>
+                          </DockPanel>
+                          <DockPanel Margin="0,4">
+                            <TextBlock Text="Space Saved:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
+                            <TextBlock Name="DracoSavingText" Text="-" Foreground="{StaticResource AccentGreenBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Right"/>
+                          </DockPanel>
+                        </StackPanel>
+                      </StackPanel>
+                    </Expander>
+
+                    <!-- CGAL CONVEX HULL -->
+                    <Expander Classes="inspectorSection" Tag="tab:tool">
+                      <Expander.Header>
+                        <TextBlock Text="CONVEX HULL" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <Button Name="BtnCgalConvexHull" Classes="pillOutline" Content="COMPUTE CONVEX HULL" Padding="0,8" Click="BtnCgalConvexHull_Click"/>
+                        <StackPanel Name="CgalStatsPanel" IsVisible="False" Margin="0,10,0,0">
+                          <DockPanel Margin="0,4">
+                            <TextBlock Text="Convex Hull:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
+                            <TextBlock Name="CgalHullVertsText" Text="-" Foreground="#F0F0F5" FontSize="10" HorizontalAlignment="Right"/>
+                          </DockPanel>
+                        </StackPanel>
+                      </StackPanel>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- CAMERA INSPECTOR PANEL -->
+                <ScrollViewer Name="CameraInspectorPanel" Grid.Row="1" IsVisible="False">
+                  <StackPanel Spacing="0">
+                    <!-- Object header card -->
+                    <Border Background="#0E0E1A" Padding="10,8" Margin="0,0,0,2" BorderBrush="#1A1A28" BorderThickness="0,0,0,1">
+                      <StackPanel>
+                        <TextBlock Name="TxtCameraTitle" Text="Camera" Foreground="#F0F0F5" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock Text="Perspective camera - Numpad 0 looks through it" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </Border>
+                    <!-- CAMERA (ThreeDEditorWindow.Camera.cs): lens, clipping, output, depth of field, camera view -->
+                    <Expander Classes="inspectorSection">
+                      <Expander.Header>
+                        <TextBlock Text="CAMERA" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <StackPanel Name="CameraPropsPanel"/>
+                      </StackPanel>
+                    </Expander>
+                    <Expander Classes="inspectorSection">
+                      <Expander.Header>
+                        <TextBlock Text="VIEWPORT LENS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <DockPanel LastChildFill="True">
+                          <TextBlock DockPanel.Dock="Left" Text="Field of View:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="78"/>
+                          <local:XimeProgressBar Name="SliderFov" Minimum="15" Maximum="120" Value="45" Step="5" ValueFormat="{}{0}°" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderFov_ValueChanged"/>
+                        </DockPanel>
+                        <TextBlock Text="The editor's own view (not the camera's lens)." Foreground="#888899" FontSize="10" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- LIGHT OBJECT PANEL (ThreeDEditorWindow.Lights.cs) -->
+                <ScrollViewer Name="LightObjPanel" Grid.Row="1" IsVisible="False">
+                  <StackPanel Spacing="0">
+                    <Expander Classes="inspectorSection">
+                      <Expander.Header>
+                        <TextBlock Text="LIGHT" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Spacing="4">
+                        <StackPanel Name="LightObjProps" Spacing="4"/>
+                      </StackPanel>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- SKY ATMOSPHERE PANEL (ThreeDEditorWindow.Sky.cs) -->
+                <ScrollViewer Name="SkyObjPanel" Grid.Row="1" IsVisible="False">
+                  <StackPanel Spacing="0">
+                    <Border Background="#0E0E1A" Padding="10,8" Margin="0,0,0,2" BorderBrush="#1A1A28" BorderThickness="0,0,0,1">
+                      <StackPanel>
+                        <TextBlock Name="TxtSkyTitle" Text="Sky Atmosphere" Foreground="#F0F0F5" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock Text="Atmosphere and volumetric clouds" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </Border>
+                    <Expander Classes="inspectorSection" IsExpanded="True">
+                      <Expander.Header>
+                        <TextBlock Text="CLOUDS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Name="SkyObjProps" Spacing="4"/>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- WEATHER PANEL: Rain / Snow / Lightning (ThreeDEditorWindow.Weather.cs) -->
+                <ScrollViewer Name="WeatherObjPanel" Grid.Row="1" IsVisible="False">
+                  <StackPanel Spacing="0">
+                    <Border Background="#0E0E1A" Padding="10,8" Margin="0,0,0,2" BorderBrush="#1A1A28" BorderThickness="0,0,0,1">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <local:SvgIcon Name="WeatherIcon" Source="avares://HENGINE/resources/svg/xoeris_weather_rain.svg" Width="22" Height="22" Foreground="#F0F0F5" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Name="TxtWeatherTitle" Text="Rain" Foreground="#F0F0F5" FontSize="12" FontWeight="Bold"/>
+                          <TextBlock Name="TxtWeatherSub" Text="" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,4,0,0"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                    <Expander Classes="inspectorSection" IsExpanded="True">
+                      <Expander.Header>
+                        <TextBlock Name="TxtWeatherSection" Text="RAIN" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Name="WeatherObjProps" Spacing="4"/>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- VFX PANEL (ThreeDEditorWindow.Vfx.cs) -->
+                <ScrollViewer Name="VfxObjPanel" Grid.Row="1" IsVisible="False">
+                  <StackPanel Spacing="0">
+                    <Border Background="#0E0E1A" Padding="10,8" Margin="0,0,0,2" BorderBrush="#1A1A28" BorderThickness="0,0,0,1">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <local:SvgIcon Name="VfxIcon" Source="avares://HENGINE/resources/svg/xoeris_weather_lightning.svg" Width="22" Height="22" Foreground="#F0F0F5" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Name="TxtVfxTitle" Text="VFX" Foreground="#F0F0F5" FontSize="12" FontWeight="Bold"/>
+                          <TextBlock Name="TxtVfxSub" Text="" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,4,0,0"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                    <Expander Classes="inspectorSection" IsExpanded="True">
+                      <Expander.Header>
+                        <TextBlock Text="VFX" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel Name="VfxObjProps" Spacing="4"/>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- LIGHT INSPECTOR PANEL -->
+                <ScrollViewer Name="LightInspectorPanel" Grid.Row="1" IsVisible="False">
+                  <StackPanel Spacing="0">
+                    <!-- Object header card -->
+                    <Border Background="#0E0E1A" Padding="10,8" Margin="0,0,0,2" BorderBrush="#1A1A28" BorderThickness="0,0,0,1">
+                      <StackPanel>
+                        <TextBlock Name="TxtLightTitle" Text="Directional Light" Foreground="#F0F0F5" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock Text="Direct Solar Light Source" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </Border>
+                    <Expander Classes="inspectorSection">
+                      <Expander.Header>
+                        <TextBlock Text="LIGHT SOURCE PARAMETERS" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,6">
+                          <TextBlock DockPanel.Dock="Left" Text="Intensity:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Width="62"/>
+                          <local:XimeProgressBar Name="SliderLightIntensity" Minimum="0" Maximum="10" Value="1.0" Step="0.5" ProgressStyle="Pill" IsSeekable="True" VerticalAlignment="Center" Height="22" Margin="6,2,0,2" ValueChanged="SliderLightIntensity_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,6">
+                          <TextBlock DockPanel.Dock="Left" Text="Light Color:" Foreground="#F0F0F5" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
+                          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Border Width="16" Height="16" Background="#FFFFE0" CornerRadius="8" BorderThickness="1" BorderBrush="#1A1A24" Margin="0,0,4,0"/>
+                            <TextBlock Text="Sunlight White" Foreground="#F0F0F5" FontSize="10" VerticalAlignment="Center"/>
+                          </StackPanel>
+                          <Border/>
+                        </DockPanel>
+                      </StackPanel>
+                    </Expander>
+                    <Expander Classes="inspectorSection">
+                      <Expander.Header>
+                        <TextBlock Text="SHADOW RESOLUTION" Foreground="{StaticResource AccentYellowBrush}" FontSize="10" FontWeight="Black"/>
+                      </Expander.Header>
+                      <StackPanel>
+                        <CheckBox Content="Cast Shadows" Foreground="#F0F0F5" FontSize="10" IsChecked="True" Margin="0,0,0,8"/>
+                        <DockPanel Margin="0,4">
+                          <TextBlock Text="Shadow Map Resolution:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
+                          <TextBlock Text="2048 x 2048 (High)" Foreground="#F0F0F5" FontSize="10" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                      </StackPanel>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+      </Grid>
+      </Border>
+
+      <!-- RIGHT ACTIVITY BAR: workspaces + property tabs (HIDE RightSidebar style, accent on the right) -->
+      <Border Name="RightActivityBar" Grid.Column="4" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="1,0,0,0">
+        <DockPanel LastChildFill="False">
+          <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,4,0,0">
+          <Button Name="NavScene" Classes="activity right" Tag="Active" ToolTip.Tip="Hierarchy / Assets" Click="SideView_Click" CommandParameter="scene">
+            <local:SvgIcon Name="NavSceneIcon" Source="avares://HENGINE/resources/svg/xoeris_layers.svg" Width="16" Height="16"/>
+          </Button>
+          <Button Name="NavCode" Classes="activity right" ToolTip.Tip="Scripts" Click="SideView_Click" CommandParameter="scripts">
+            <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_development_environment.svg" Width="16" Height="16"/>
+          </Button>
+            <Border Height="1" Margin="8,6" Background="#4A4A4A"/>
+            <StackPanel Name="PropertyTabs" Spacing="4"/>
+          </StackPanel>
+          <Button DockPanel.Dock="Bottom" Classes="activity right" ToolTip.Tip="Project Settings (this project only)" Margin="0,0,0,6" Click="ProjectSettings_Click">
+            <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_settings.svg" Width="16" Height="16"/>
+          </Button>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- PREFERENCES SHELL (HIDE's full-window Settings shell; ThreeDEditorWindow.Preferences.cs) -->
+    <Grid Name="PrefsShellHost" Grid.Row="1" IsVisible="False" Opacity="0" Background="#181818" RowDefinitions="36,*" ZIndex="20">
+      <Grid.RenderTransform>
+        <TransformGroup>
+          <ScaleTransform ScaleX="1" ScaleY="1"/>
+          <TranslateTransform X="0" Y="0"/>
+        </TransformGroup>
+      </Grid.RenderTransform>
+      <Border Grid.Row="0" Background="#141418" BorderBrush="#2A2A2E" BorderThickness="0,0,0,1">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
+          <Button Name="PrefsBackBtn" Classes="shellBack" Cursor="Hand" ToolTip.Tip="Back to the editor (Esc)" Click="PrefsBack_Click">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#x2190;" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock Text="Back to Editor" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+      <Border Name="PrefsShellView" Grid.Row="1"/>
+    </Grid>
+
+    <!-- STATUS BAR -->
+    <Border Grid.Row="2" Background="{StaticResource AccentYellowBrush}">
+      <Grid Margin="12,0">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="12" Height="12" Background="#0A0A0F" CornerRadius="2" Margin="0,0,8,0">
+            <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_layers.svg" Width="8" Height="8" Foreground="{StaticResource AccentYellowBrush}"/>
+          </Border>
+          <TextBlock Text="ENGINE ONLINE" Foreground="#0A0A0F" FontSize="9" FontWeight="Black" VerticalAlignment="Center" Margin="0,0,20,0"/>
+          <TextBlock Text="DATA STREAM: ACTIVE" Foreground="#0A0A0F" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,20,0"/>
+          <TextBlock Name="StatusText" Text="READY" Foreground="#0A0A0F" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock Text="HENGINE v3.0 BETA" Foreground="#0A0A0F" FontSize="9" FontWeight="Black" Margin="0,0,20,0"/>
+          <TextBlock Text="UTF-8" Foreground="#0A0A0F" FontSize="9" FontWeight="Black"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+  </Border>
+</Window>

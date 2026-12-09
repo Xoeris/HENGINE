@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:HENGINE"
+             x:Class="HENGINE.AnalyticsPage"
+             Background="Transparent">
+  <UserControl.Styles>
+    <Style Selector="Button.tCard">
+      <Setter Property="Background" Value="#0D0D14"/>
+      <Setter Property="BorderBrush" Value="#1A1A24"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Width" Value="220"/>
+      <Setter Property="Height" Value="240"/>
+      <Setter Property="Margin" Value="0,0,20,20"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
+            <ContentPresenter Content="{TemplateBinding Content}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="TextBlock.useTemplate">
+      <Setter Property="Foreground" Value="#6A6A78"/>
+    </Style>
+    <Style Selector="Button.tCard:pointerover TextBlock.useTemplate">
+      <Setter Property="Foreground" Value="{StaticResource AccentYellowBrush}"/>
+    </Style>
+    <Style Selector="Button.tCard:pointerover /template/ Border#Bd">
+      <Setter Property="BorderBrush" Value="{StaticResource AccentYellowBrush}"/>
+      <Setter Property="Background" Value="#121220"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Margin="40" RowDefinitions="Auto,*">
+
+    <StackPanel Grid.Row="0" Margin="0,0,0,32">
+      <TextBlock Text="CHOOSE A TEMPLATE" Foreground="#F0F0F5" FontSize="32" FontWeight="Black"/>
+      <TextBlock Text="Start faster with pre-configured project structures and assets." Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" Margin="0,8,0,0"/>
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <WrapPanel>
+
+        <!-- 3D: Blank 3D Project -->
+        <Button Name="BtnTemplate3D" Classes="tCard" Click="BtnTemplate3D_Click">
+          <Grid RowDefinitions="96,*">
+            <Border Grid.Row="0" Background="#080810" CornerRadius="12,12,0,0">
+              <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_layers.svg" Width="36" Height="36" Foreground="#555566"/>
+            </Border>
+            <DockPanel Grid.Row="1" Margin="20,14,20,14" LastChildFill="False">
+              <TextBlock DockPanel.Dock="Bottom" Classes="useTemplate" Text="USE TEMPLATE  &#x2192;" FontSize="10" FontWeight="Bold" Margin="0,8,0,0"/>
+              <TextBlock DockPanel.Dock="Top" Text="3D" Foreground="{StaticResource AccentYellowBrush}" FontWeight="Black" FontSize="10" Margin="0,0,0,4"/>
+              <TextBlock DockPanel.Dock="Top" Text="Blank 3D Project" Foreground="#F0F0F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <TextBlock DockPanel.Dock="Top" Text="A clean 3D project where you can model, sculpt, and use other 3D tools." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+            </DockPanel>
+          </Grid>
+        </Button>
+
+        <!-- GAME: Blank Project -->
+        <Button Classes="tCard">
+          <Grid RowDefinitions="96,*">
+            <Border Grid.Row="0" Background="#080810" CornerRadius="12,12,0,0">
+              <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_gamepad.svg" Width="36" Height="36" Foreground="#555566"/>
+            </Border>
+            <DockPanel Grid.Row="1" Margin="20,14,20,14" LastChildFill="False">
+              <TextBlock DockPanel.Dock="Bottom" Classes="useTemplate" Text="USE TEMPLATE  &#x2192;" FontSize="10" FontWeight="Bold" Margin="0,8,0,0"/>
+              <TextBlock DockPanel.Dock="Top" Text="GAME" Foreground="{StaticResource AccentYellowBrush}" FontWeight="Black" FontSize="10" Margin="0,0,0,4"/>
+              <TextBlock DockPanel.Dock="Top" Text="Blank Project" Foreground="#F0F0F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <TextBlock DockPanel.Dock="Top" Text="A clean slate with a basic scene and core systems initialized." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+            </DockPanel>
+          </Grid>
+        </Button>
+
+        <!-- GAME: First Person Starter -->
+        <Button Classes="tCard">
+          <Grid RowDefinitions="96,*">
+            <Border Grid.Row="0" Background="#080810" CornerRadius="12,12,0,0">
+              <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_crosshair.svg" Width="36" Height="36" Foreground="#555566"/>
+            </Border>
+            <DockPanel Grid.Row="1" Margin="20,14,20,14" LastChildFill="False">
+              <TextBlock DockPanel.Dock="Bottom" Classes="useTemplate" Text="USE TEMPLATE  &#x2192;" FontSize="10" FontWeight="Bold" Margin="0,8,0,0"/>
+              <TextBlock DockPanel.Dock="Top" Text="GAME" Foreground="{StaticResource AccentYellowBrush}" FontWeight="Black" FontSize="10" Margin="0,0,0,4"/>
+              <TextBlock DockPanel.Dock="Top" Text="First Person Starter" Foreground="#F0F0F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <TextBlock DockPanel.Dock="Top" Text="Pre-configured player controller, weapon system, and movement physics." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+            </DockPanel>
+          </Grid>
+        </Button>
+
+        <!-- GAME: RPG World Template -->
+        <Button Classes="tCard">
+          <Grid RowDefinitions="96,*">
+            <Border Grid.Row="0" Background="#080810" CornerRadius="12,12,0,0">
+              <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_world_map.svg" Width="36" Height="36" Foreground="#555566"/>
+            </Border>
+            <DockPanel Grid.Row="1" Margin="20,14,20,14" LastChildFill="False">
+              <TextBlock DockPanel.Dock="Bottom" Classes="useTemplate" Text="USE TEMPLATE  &#x2192;" FontSize="10" FontWeight="Bold" Margin="0,8,0,0"/>
+              <TextBlock DockPanel.Dock="Top" Text="GAME" Foreground="{StaticResource AccentYellowBrush}" FontWeight="Black" FontSize="10" Margin="0,0,0,4"/>
+              <TextBlock DockPanel.Dock="Top" Text="RPG World Template" Foreground="#F0F0F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <TextBlock DockPanel.Dock="Top" Text="Large terrain setup with quest systems and inventory logic." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+            </DockPanel>
+          </Grid>
+        </Button>
+
+        <!-- VFX: Niagara Fire & Smoke -->
+        <Button Classes="tCard">
+          <Grid RowDefinitions="96,*">
+            <Border Grid.Row="0" Background="#080810" CornerRadius="12,12,0,0">
+              <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_flame.svg" Width="36" Height="36" Foreground="#555566"/>
+            </Border>
+            <DockPanel Grid.Row="1" Margin="20,14,20,14" LastChildFill="False">
+              <TextBlock DockPanel.Dock="Bottom" Classes="useTemplate" Text="USE TEMPLATE  &#x2192;" FontSize="10" FontWeight="Bold" Margin="0,8,0,0"/>
+              <TextBlock DockPanel.Dock="Top" Text="VFX" Foreground="#3B82F6" FontWeight="Black" FontSize="10" Margin="0,0,0,4"/>
+              <TextBlock DockPanel.Dock="Top" Text="Niagara Fire &amp; Smoke" Foreground="#F0F0F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <TextBlock DockPanel.Dock="Top" Text="Complex particle emitters with GPU-accelerated simulations." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+            </DockPanel>
+          </Grid>
+        </Button>
+
+        <!-- VIDEO: Cinematic Color Grade -->
+        <Button Classes="tCard">
+          <Grid RowDefinitions="96,*">
+            <Border Grid.Row="0" Background="#080810" CornerRadius="12,12,0,0">
+              <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_color_grade.svg" Width="36" Height="36" Foreground="#555566"/>
+            </Border>
+            <DockPanel Grid.Row="1" Margin="20,14,20,14" LastChildFill="False">
+              <TextBlock DockPanel.Dock="Bottom" Classes="useTemplate" Text="USE TEMPLATE  &#x2192;" FontSize="10" FontWeight="Bold" Margin="0,8,0,0"/>
+              <TextBlock DockPanel.Dock="Top" Text="VIDEO" Foreground="#FF5F5F" FontWeight="Black" FontSize="10" Margin="0,0,0,4"/>
+              <TextBlock DockPanel.Dock="Top" Text="Cinematic Color Grade" Foreground="#F0F0F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <TextBlock DockPanel.Dock="Top" Text="Pre-built OCIO pipeline with high-dynamic range presets." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+            </DockPanel>
+          </Grid>
+        </Button>
+
+      </WrapPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

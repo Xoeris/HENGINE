@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:HENGINE"
+        x:Class="HENGINE.EditorLoadingWindow"
+        Title="HENGINE Editor" Height="400" Width="700"
+        SystemDecorations="None" TransparencyLevelHint="Transparent" Background="Transparent"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="True" CanResize="False">
+
+  <!-- The splash's design (SplashWindow.axaml) as the editor's loading screen, like Unity / Unreal opening a project:
+       the project name, the real stage, the stage's detail, and the Segments progress bar. -->
+  <Border Name="MainBorder" CornerRadius="20" Background="#0A0A0F" BorderBrush="#2E2E38" BorderThickness="1" ClipToBounds="True">
+    <Grid>
+      <Ellipse Width="400" Height="400" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-200,-200,0">
+        <Ellipse.Fill>
+          <RadialGradientBrush>
+            <GradientStop Color="#22FFC94A" Offset="0"/>
+            <GradientStop Color="#00FFC94A" Offset="1"/>
+          </RadialGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect>
+          <BlurEffect Radius="100"/>
+        </Ellipse.Effect>
+      </Ellipse>
+
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Image Source="avares://HENGINE/Assets/logo.ico" Width="80" Height="80" Margin="0,0,0,20">
+          <Image.Effect>
+            <DropShadowEffect Color="#FFC94A" BlurRadius="20" OffsetX="0" OffsetY="0" Opacity="0.5"/>
+          </Image.Effect>
+        </Image>
+        <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_hengine.svg" Height="34" HorizontalAlignment="Center"/>
+        <TextBlock Name="ProjectText" Text="Untitled project" Foreground="#F0F0F5" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,22,0,0"
+                   TextTrimming="CharacterEllipsis" MaxWidth="560"/>
+        <TextBlock Name="StatusText" Text="Starting engine..." Foreground="#888899" FontSize="14" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+        <local:XimeProgressBar Name="ProgressBar" ProgressStyle="Segments" Width="340" Margin="0,26,0,0"
+                               Value="0" Maximum="100" ProgressColor="#FFC94A" TrackColor="#2E2E38"/>
+        <TextBlock Name="DetailText" Text="" Foreground="#55556A" FontSize="11" HorizontalAlignment="Center" Margin="0,12,0,0"
+                   TextTrimming="CharacterEllipsis" MaxWidth="560"/>
+      </StackPanel>
+
+      <TextBlock Text="© 2018 - 2026 Xoeris" Foreground="#2E2E38" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
+    </Grid>
+  </Border>
+</Window>

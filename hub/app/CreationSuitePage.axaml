@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:HENGINE"
+             x:Class="HENGINE.CreationSuitePage"
+             Background="Transparent">
+  <UserControl.Styles>
+    <Style Selector="Button.suiteCard">
+      <Setter Property="Background" Value="#0A0A0F"/>
+      <Setter Property="BorderBrush" Value="#181820"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Width" Value="280"/>
+      <Setter Property="Height" Value="180"/>
+      <Setter Property="Margin" Value="0,0,16,16"/>
+      <Setter Property="Padding" Value="24"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.suiteCard:pointerover /template/ Border#Bd">
+      <Setter Property="BorderBrush" Value="{StaticResource AccentYellowBrush}"/>
+      <Setter Property="Background" Value="#121218"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Margin="40" RowDefinitions="Auto,*">
+
+    <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,40">
+      <Button Content="&lt;  BACK" Background="#121218" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" Padding="16,8" BorderThickness="1" BorderBrush="#202028" CornerRadius="6" Click="Back_Click"/>
+      <TextBlock Text="SELECT CREATION SUITE" Foreground="#F0F0F5" FontSize="28" FontWeight="Black" Margin="24,0,0,0" VerticalAlignment="Center"/>
+    </StackPanel>
+
+    <ScrollViewer Name="SuiteList" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <WrapPanel>
+
+        <!-- 3D: creates a project folder + .hzproj and opens it in the 3D editor -->
+        <Button Classes="suiteCard" Click="ThreeD_Click">
+          <StackPanel>
+            <TextBlock Text="🧊" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="3D" Foreground="{StaticResource AccentYellowBrush}" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="Model, sculpt, animate and render a 3D scene in the HENGINE 3D editor." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+        <!-- GAME: a project with the Game editor (scripting on top of every 3D tool) -->
+        <Button Classes="suiteCard" Click="Game_Click">
+          <StackPanel>
+            <TextBlock Text="🎮" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="GAME" Foreground="{StaticResource AccentYellowBrush}" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="Real-time 3D game development with ECS, PBR, and multi-player networking." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+        <!-- VIDEO -->
+        <Button Classes="suiteCard">
+          <StackPanel>
+            <TextBlock Text="🎬" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="VIDEO" Foreground="#FF5F5F" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="Non-linear video editing with FFmpeg, GPU compositing." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+        <!-- VFX -->
+        <Button Classes="suiteCard">
+          <StackPanel>
+            <TextBlock Text="✨" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="VFX" Foreground="#3B82F6" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="Volumetric VFX, particle systems, and GPU simulation." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+        <!-- ANIM -->
+        <Button Classes="suiteCard">
+          <StackPanel>
+            <TextBlock Text="🦴" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="ANIM" Foreground="#A855F7" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="Skeletal animation, rigging and USD scene interchange." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+        <!-- MODEL -->
+        <Button Classes="suiteCard">
+          <StackPanel>
+            <TextBlock Text="🧱" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="MODEL" Foreground="#F97316" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="Parametric and freeform 3D modelling with OpenSubdiv." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+        <!-- SCULPT -->
+        <Button Classes="suiteCard">
+          <StackPanel>
+            <TextBlock Text="🗿" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="SCULPT" Foreground="#10B981" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="Voxel sculpting with dynamic remeshing." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+        <!-- COLOR -->
+        <Button Classes="suiteCard">
+          <StackPanel>
+            <TextBlock Text="🎨" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="COLOR" Foreground="#EC4899" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="ACES/OCIO pipeline color management and HDR LUT editing." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+        <!-- PHOTO -->
+        <Button Classes="suiteCard">
+          <StackPanel>
+            <TextBlock Text="📷" FontSize="24" Margin="0,0,0,12"/>
+            <TextBlock Text="PHOTO" Foreground="#06B6D4" FontWeight="Black" FontSize="11"/>
+            <TextBlock Text="Non-destructive photo editing with OpenImageIO." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Button>
+
+      </WrapPanel>
+    </ScrollViewer>
+
+    <!-- NEW 3D PROJECT form (shown by the 3D card) -->
+    <StackPanel Name="NewProjectForm" Grid.Row="1" IsVisible="False" Width="560" HorizontalAlignment="Left" Spacing="8">
+      <TextBlock Name="TxtFormTitle" Text="NEW 3D PROJECT" Foreground="{StaticResource AccentYellowBrush}" FontWeight="Black" FontSize="13" Margin="0,0,0,8"/>
+      <TextBlock Text="PROJECT NAME" Foreground="#5A5A68" FontSize="11" FontWeight="Bold"/>
+      <TextBox Name="TxtProjectName" Text="New Project" FontSize="13" KeyDown="ProjectForm_KeyDown"/>
+      <TextBlock Text="LOCATION" Foreground="#5A5A68" FontSize="11" FontWeight="Bold" Margin="0,8,0,0"/>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Name="TxtProjectLocation" FontSize="13" KeyDown="ProjectForm_KeyDown"/>
+        <Button Grid.Column="1" Content="BROWSE" FontWeight="Bold" Padding="14,6" Margin="8,0,0,0" CornerRadius="6" Click="BrowseLocation_Click"/>
+      </Grid>
+      <TextBlock Name="TxtProjectPreview" Foreground="#5A5A68" FontSize="11" TextWrapping="Wrap"/>
+      <TextBlock Name="TxtProjectError" Foreground="#FF5F5F" FontSize="12" TextWrapping="Wrap" IsVisible="False"/>
+      <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,12,0,0">
+        <Button Content="+  CREATE PROJECT" Background="{StaticResource AccentYellowBrush}" Foreground="#0A0A0F" FontWeight="Black" Padding="20,8" CornerRadius="6" BorderThickness="0" Click="CreateProject_Click"/>
+        <Button Content="CANCEL" FontWeight="Bold" Padding="20,8" CornerRadius="6" Click="CancelForm_Click"/>
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</UserControl>

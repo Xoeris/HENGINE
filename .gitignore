@@ -1,0 +1,106 @@
+# HENGINE Git Ignore
+
+# Prune build environments
+.build_staging/
+hengine/build/
+release/
+
+# Ignore installer build products but keep installer source code
+installer/bin/
+installer/obj/
+installer/*.csproj.user
+
+# Ignore all external libraries under extern by default to avoid uploading 20GB+
+hengine/engine/extern/*
+!hengine/engine/extern/references.md
+
+# Python cache files (for assistant or any scripts)
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+ENV/
+
+# VS Code settings
+.vscode/
+
+# C/C++ compiled objects and libraries
+*.obj
+*.o
+*.lib
+*.a
+*.la
+*.lo
+*.dll
+*.so
+*.dylib
+*.exe
+*.pdb
+*.ilk
+*.suo
+*.user
+*.ncb
+*.sdf
+*.ipch
+*.tlog
+*.log
+
+# Build logs and intermediate Visual Studio files
+ipch/
+x64/
+x86/
+ARM/
+Debug/
+Release/
+*.db
+*.opendb
+.vs/
+
+# OS specific files
+Thumbs.db
+.DS_Store
+
+# Local-only: workstation/ bundles large third-party SDKs (opencv, onnxruntime)
+workstation/
+
+# Build output of the C++/C# projects and IDE state
+**/obj/
+**/bin/
+.idea/
+Tests/Golden/.fail-*
+
+# C++ engine build tree
+build/
+build-android/
+build-render/
+
+# >>> secrets and build output (added for the GitHub upload)
+*.keystore
+*.jks
+*.p12
+*.pfx
+local.properties
+.env
+.env.*
+*.hprof
+*.apk
+*.aab
+*.xem
+*.log
+*.pyc
+__pycache__/
+.gradle/
+.cxx/
+node_modules/
+.backup/
+.vs/
+obj/
+publish/
+**/bin/Debug/
+**/bin/Release/
+**/android/**/build/
+**/android/build/
+# <<<

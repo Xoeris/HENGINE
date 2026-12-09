@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:HENGINE"
+             x:Class="HENGINE.OverviewPage"
+             Background="Transparent">
+  <!-- The Hub dashboard in APEX's overview style: header with pills, stat cards, dashCard panels (App.axaml). -->
+  <Grid RowDefinitions="Auto,*">
+
+    <!-- UPDATE BANNER: hidden until it is given a release notice (planned: from the GitHub Release's Notes.md) -->
+    <local:UpdateBanner Name="Banner" Grid.Row="0" IsBannerVisible="False"/>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="30,24,30,28">
+
+        <!-- ── TOP BAR ── -->
+        <DockPanel LastChildFill="True" Margin="0,0,0,24">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Background="#242428" CornerRadius="20" Padding="14,0" Margin="0,0,10,0" Width="230" Height="36">
+              <Grid>
+                <TextBox Name="TxtSearch" Background="Transparent" BorderThickness="0" Foreground="#F0F0F5" FontSize="12" FontWeight="SemiBold"
+                         VerticalAlignment="Center" Margin="26,0,0,0" PlaceholderText="Search projects" TextChanged="TxtSearch_TextChanged"/>
+                <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_search.svg" Foreground="#5A5A68" Width="15" Height="15"
+                               HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              </Grid>
+            </Border>
+            <Button Name="BtnAdd" Classes="pillOutline" Margin="0,0,10,0" Click="BtnAdd_Click" ToolTip.Tip="Add an existing .hzproj or a folder containing projects">
+              <TextBlock Text="Add" VerticalAlignment="Center"/>
+            </Button>
+            <Button Name="BtnNewProject" Classes="pillYellow" Click="BtnNewProject_Click">
+              <StackPanel Orientation="Horizontal"><TextBlock Text="+  " FontSize="13"/><TextBlock Text="New Project"/></StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Projects" Foreground="{StaticResource TextPrimaryBrush}" FontSize="34" FontWeight="Bold"/>
+            <TextBlock Text="Everything you are building with HENGINE" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,2,0,0"/>
+          </StackPanel>
+        </DockPanel>
+
+        <!-- ── STAT CARDS ── -->
+        <Grid Margin="0,0,0,16" ColumnDefinitions="*,16,*,16,*">
+          <Border Grid.Column="0" Classes="dashCard" Padding="20,16">
+            <Grid RowDefinitions="Auto,Auto,Auto">
+              <DockPanel Grid.Row="0">
+                <TextBlock Text="Projects" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold"/>
+                <Canvas Name="StatCountBars" Width="116" Height="44" DockPanel.Dock="Right" HorizontalAlignment="Right"/>
+              </DockPanel>
+              <TextBlock Name="StatCount" Grid.Row="1" Text="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="36" FontWeight="Bold" Margin="0,8,0,4"/>
+              <StackPanel Grid.Row="2" Orientation="Horizontal">
+                <TextBlock Name="StatCountDelta" Text="+0" Foreground="{StaticResource AccentGreenBrush}" FontSize="12" FontWeight="SemiBold"/>
+                <TextBlock Text=" active in the last 7 days" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Grid.Column="2" Classes="dashCard" Padding="20,16">
+            <Grid RowDefinitions="Auto,Auto,Auto">
+              <DockPanel Grid.Row="0">
+                <TextBlock Text="Last Opened" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold"/>
+                <Canvas Width="62" Height="54" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                  <Ellipse Canvas.Left="8" Canvas.Top="0" Width="54" Height="54" Fill="{StaticResource AccentYellowBrush}" Opacity="0.92"/>
+                  <TextBlock Name="StatLastSuite" Canvas.Left="8" Canvas.Top="19" Width="54" TextAlignment="Center" Text="3D" FontSize="14" FontWeight="Black" Foreground="#1B1B1F"/>
+                </Canvas>
+              </DockPanel>
+              <TextBlock Name="StatLast" Grid.Row="1" Text="None yet" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Bold" Margin="0,14,0,4" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Name="StatLastAgo" Grid.Row="2" Text="Create or add a project" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+            </Grid>
+          </Border>
+
+          <Border Grid.Column="4" Classes="dashCard" Padding="20,16">
+            <Grid RowDefinitions="Auto,Auto,Auto">
+              <DockPanel Grid.Row="0">
+                <TextBlock Text="Disk Usage" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold"/>
+                <Canvas Name="StatSizeBars" Width="116" Height="44" DockPanel.Dock="Right" HorizontalAlignment="Right"/>
+              </DockPanel>
+              <TextBlock Name="StatSize" Grid.Row="1" Text="0 B" Foreground="{StaticResource TextPrimaryBrush}" FontSize="36" FontWeight="Bold" Margin="0,8,0,4"/>
+              <StackPanel Grid.Row="2" Orientation="Horizontal">
+                <TextBlock Name="StatSizeNote" Text="—" Foreground="{StaticResource AccentGreenBrush}" FontSize="12" FontWeight="SemiBold"/>
+                <TextBlock Text=" largest project" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- ── PROJECT LIST + SUITES ── -->
+        <Grid Margin="0,0,0,16" ColumnDefinitions="*,16,330">
+          <Border Grid.Column="0" Classes="dashCard">
+            <Grid RowDefinitions="Auto,Auto,*">
+              <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                <TextBlock Text="All Projects" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Name="ListCount" DockPanel.Dock="Right" HorizontalAlignment="Right" Text="" Foreground="{StaticResource TextMutedBrush}" FontSize="12" VerticalAlignment="Center"/>
+              </DockPanel>
+              <Border Grid.Row="1" BorderBrush="#2E2E38" BorderThickness="0,0,0,1" Padding="0,0,0,10">
+                <Grid ColumnDefinitions="44,*,130,110,90,44">
+                  <TextBlock Grid.Column="1" Text="Name" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                  <TextBlock Grid.Column="2" Text="Modified" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                  <TextBlock Grid.Column="3" Text="Suite" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                  <TextBlock Grid.Column="4" Text="Size" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                </Grid>
+              </Border>
+              <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="460">
+                <StackPanel Name="ProjectContainer">
+                  <TextBlock Name="TxtNoProjects" Text="No projects yet. Create one with New Project, or Add an existing folder." Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,40,0,40"/>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+
+          <Border Grid.Column="2" Classes="dashCard">
+            <Grid RowDefinitions="Auto,*">
+              <DockPanel Grid.Row="0" Margin="0,0,0,16">
+                <TextBlock Text="Creation Suites" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold"/>
+              </DockPanel>
+              <Grid Grid.Row="1">
+                <TextBlock Name="SuitesEmpty" Text="No projects yet" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Name="SuitesPanel" IsVisible="False"/>
+              </Grid>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- ── ACTIVITY ── -->
+        <Border Classes="dashCard">
+          <Grid RowDefinitions="Auto,Auto,Auto">
+            <DockPanel Grid.Row="0" Margin="0,0,0,14">
+              <TextBlock Text="Project Activity" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold"/>
+              <Button DockPanel.Dock="Right" Classes="dropdownPill" HorizontalAlignment="Right" IsHitTestVisible="False">
+                <TextBlock Text="Last 14 days" FontSize="12"/>
+              </Button>
+            </DockPanel>
+            <Grid Grid.Row="1" Height="130">
+              <Canvas Name="ActivityChart"/>
+              <TextBlock Name="ActivityEmpty" Text="Save a project to see activity" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <Grid Name="ActivityDays" Grid.Row="2" Margin="0,6,0,0" ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*,*,*"/>
+          </Grid>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

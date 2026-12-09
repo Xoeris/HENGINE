@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <XoerisSingleFileProps>$([MSBuild]::GetPathOfFileAbove('Xoeris.SingleFile.props', '$(MSBuildThisFileDirectory)'))</XoerisSingleFileProps>
+  </PropertyGroup>
+  <Import Project="$(XoerisSingleFileProps)" Condition="'$(XoerisSingleFileProps)' != ''" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>logo.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>HENGINEHub</AssemblyName>
+    <RootNamespace>HENGINE</RootNamespace>
+    <!-- XTU: this is the project's entry point; building it builds the whole suite (see PublishEditor below). -->
+    <XtuEntry>true</XtuEntry>
+    <Product>HENGINE Hub</Product>
+    <AssemblyTitle>HENGINE Hub</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- icons live in HShared; also linked here so existing avares://HENGINEHub/resources/svg/... URIs keep working -->
+    <AvaloniaResource Include="..\..\shared\resources\svg\**" Link="resources\svg\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Wayland" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.2" />
+  </ItemGroup>
+
+  <!-- Shared UI code, icons and language packs (HShared, Rule 20) -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\HShared.csproj" />
+  </ItemGroup>
+
+  <!-- The apphost is renamed to "HENGINE Hub.exe" on publish (the assembly keeps its space-free name for avares:// URIs). -->
+  <Target Name="RenameHubHost" AfterTargets="Publish">
+    <PropertyGroup>
+      <_HostExt Condition="$(RuntimeIdentifier.StartsWith('win'))">.exe</_HostExt>
+      <_OldHost>$(PublishDir)$(AssemblyName)$(_HostExt)</_OldHost>
+      <_NewHost>$(PublishDir)HENGINE Hub$(_HostExt)</_NewHost>
+    </PropertyGroup>
+    <Delete Files="$(_NewHost)" Condition="Exists('$(_OldHost)')" />
+    <Move SourceFiles="$(_OldHost)" DestinationFiles="$(_NewHost)" Condition="Exists('$(_OldHost)')" />
+  </Target>
+
+  <!-- Building the Hub builds the Editor too and puts it next to the Hub, the way it is installed:
+         <publish folder>/HENGINE Hub.exe  +  <publish folder>/editor/HEEditor1/HENGINE Editor.exe
+       (the installer lays the same two out as <install>/hub and <install>/editor/HEEditor1, built by XTU, which works the layout out from the project folders).
+       Skip with -p:SkipEditorPublish=true. -->
+  <Target Name="PublishEditor" AfterTargets="Publish" Condition="'$(SkipEditorPublish)' != 'true'">
+    <PropertyGroup>
+      <_EditorProj>$(MSBuildThisFileDirectory)..\..\editor\app\HENGINE.csproj</_EditorProj>
+      <_EditorOut>$(PublishDir)editor\HEEditor1</_EditorOut>
+      <_EdRid Condition="'$(RuntimeIdentifier)' != ''">-r $(RuntimeIdentifier)</_EdRid>
+      <_EdSelf Condition="'$(SelfContained)' != ''">--self-contained $(SelfContained)</_EdSelf>
+    </PropertyGroup>
+    <Exec Command="dotnet publish &quot;$(_EditorProj)&quot; -c $(Configuration) $(_EdRid) $(_EdSelf) -p:SkipSyncNatives=$(SkipSyncNatives) -o &quot;$(_EditorOut)&quot; -nologo -v q" />
+  </Target>
+
+  <!-- SkiaSharp / HarfBuzz native debug symbols (~100 MB) are never needed by users. -->
+  <Target Name="DropNativeSymbols" AfterTargets="Publish">
+    <ItemGroup>
+      <_NativePdb Include="$(PublishDir)lib*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_NativePdb)" />
+  </Target>
+</Project>

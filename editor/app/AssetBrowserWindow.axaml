@@ -1,0 +1,72 @@
+<local:XoerisWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:HENGINE"
+        x:Class="HENGINE.AssetBrowserWindow"
+        Title="HENGINE Assets"
+        Icon="avares://HENGINE/Assets/logo.ico"
+        Background="Transparent"
+        Width="1100" Height="720">
+  <DockPanel>
+  <DockPanel.Styles>
+    <Style Selector="Border.tile">
+      <Setter Property="Width" Value="128"/>
+      <Setter Property="Margin" Value="6"/>
+      <Setter Property="Padding" Value="8"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Background" Value="#121218"/>
+      <Setter Property="BorderBrush" Value="#202028"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Border.tile:pointerover">
+      <Setter Property="Background" Value="#181822"/>
+    </Style>
+    <Style Selector="Border.tile.selected">
+      <Setter Property="BorderBrush" Value="#F59E0B"/>
+      <Setter Property="Background" Value="#1C1A14"/>
+    </Style>
+  </DockPanel.Styles>
+    <!-- location + filters -->
+    <Border DockPanel.Dock="Top" Background="#12121A" BorderBrush="#1A1A24" BorderThickness="0,0,0,1" Padding="8,6">
+      <StackPanel Spacing="6">
+      <DockPanel>
+        <Button x:Name="BtnUp" DockPanel.Dock="Left" Width="32" Click="BtnUp_Click" ToolTip.Tip="Parent folder (Backspace)">
+          <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_arrow_up.svg" Width="12" Height="12"/>
+        </Button>
+        <Button x:Name="BtnChoose" DockPanel.Dock="Left" Margin="4,0,0,0" Click="BtnChoose_Click" ToolTip.Tip="Choose a folder">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_folder_opened.svg" Width="12" Height="12"/>
+            <TextBlock Text="Folder..." FontSize="11"/>
+          </StackPanel>
+        </Button>
+        <Button DockPanel.Dock="Left" Margin="4,0,0,0" Content="Refresh" FontSize="11" Click="BtnRefresh_Click" ToolTip.Tip="F5"/>
+        <TextBlock x:Name="TxtPath" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="#A0A0B0" FontSize="12" TextTrimming="PrefixCharacterEllipsis"/>
+      </DockPanel>
+      <DockPanel>
+        <ComboBox x:Name="ComboKind" DockPanel.Dock="Right" Width="110" VerticalAlignment="Center" Margin="6,0,0,0" FontSize="11" SelectedIndex="0">
+          <ComboBoxItem Content="All"/>
+          <ComboBoxItem Content="Projects"/>
+          <ComboBoxItem Content="Paintings"/>
+          <ComboBoxItem Content="Materials"/>
+          <ComboBoxItem Content="Images"/>
+        </ComboBox>
+        <TextBox x:Name="TxtSearch" VerticalAlignment="Center" MinHeight="0" Padding="8,4" Watermark="Search" FontSize="11"/>
+      </DockPanel>
+      </StackPanel>
+    </Border>
+    <!-- status + open -->
+    <Border DockPanel.Dock="Bottom" Background="#12121A" BorderBrush="#1A1A24" BorderThickness="0,1,0,0" Padding="10,6">
+      <DockPanel>
+        <Button x:Name="BtnOpen" DockPanel.Dock="Right" Content="Open" FontSize="11" IsEnabled="False" Click="BtnOpen_Click" ToolTip.Tip="Enter / double-click"/>
+        <TextBlock x:Name="TxtStatus" VerticalAlignment="Center" Foreground="#A0A0B0" FontSize="11" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Padding="10">
+      <Panel>
+        <WrapPanel x:Name="Tiles"/>
+        <TextBlock x:Name="TxtEmpty" IsVisible="False" HorizontalAlignment="Center" Margin="0,80,0,0" Foreground="#606070" FontSize="13"
+                   Text="No projects, paintings, materials or images here."/>
+      </Panel>
+    </ScrollViewer>
+  </DockPanel>
+</local:XoerisWindow>

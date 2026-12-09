@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HENGINE Core - the C++ engine host (HENGINECore.exe) replacing the Python engine (scripts/__boot__.py).
+     Built by app/sync-natives.py; lands in app/Bridge/Binaries next to HENGINEViewport.dll, which it loads at run time. -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{3E8C1B52-6A07-4F1D-9B44-2C5D7E9A0F61}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>HENGINECore</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)/Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)/Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(ProjectDir)../../app/Bridge/Binaries/</OutDir>
+    <IntDir>$(ProjectDir)obj/</IntDir>
+    <TargetName>HENGINECore</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <Optimization>MaxSpeed</Optimization>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <!-- console subsystem: stdin / stdout are the IPC channel (the editor starts it with CreateNoWindow) -->
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>user32.lib;gdi32.lib;dwmapi.lib;winmm.lib;hid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="hz_json.cpp" />
+    <ClCompile Include="hz_main.cpp" />
+    <ClCompile Include="hz_ipc.cpp" />
+    <ClCompile Include="hz_render_loop.cpp" />
+    <ClCompile Include="hz_viewport_api.cpp" />
+    <ClCompile Include="hz_state.cpp" />
+    <ClCompile Include="hz_nav.cpp" />
+    <ClCompile Include="hz_input.cpp" />
+    <ClCompile Include="hz_cmd_view.cpp" />
+    <ClCompile Include="hz_cmd_scene.cpp" />
+    <ClCompile Include="hz_modes.cpp" />
+    <ClCompile Include="hz_physics.cpp" />
+    <ClCompile Include="hz_game.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="hz_host.h" />
+    <ClInclude Include="hz_json.h" />
+    <ClInclude Include="hz_viewport_api.h" />
+    <ClInclude Include="hz_ipc.h" />
+    <ClInclude Include="hz_state.h" />
+    <ClInclude Include="hz_nav.h" />
+    <ClInclude Include="hz_input.h" />
+    <ClInclude Include="hz_scene.h" />
+    <ClInclude Include="hz_modes.h" />
+    <ClInclude Include="hz_physics.h" />
+    <ClInclude Include="hz_game.h" />
+    <ClInclude Include="hz_script_api.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)/Microsoft.Cpp.targets" />
+</Project>

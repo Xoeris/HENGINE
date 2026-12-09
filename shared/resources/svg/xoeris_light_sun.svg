@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
+  <defs>
+    <style>
+      .st0 {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 16px;
+        stroke-miterlimit: 10;
+      }
+      .st1 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <circle class="st1" cx="128" cy="128" r="44"/>
+  <path class="st0" d="M198.0,128.0L232.0,128.0"/>
+  <path class="st0" d="M177.5,177.5L201.5,201.5"/>
+  <path class="st0" d="M128.0,198.0L128.0,232.0"/>
+  <path class="st0" d="M78.5,177.5L54.5,201.5"/>
+  <path class="st0" d="M58.0,128.0L24.0,128.0"/>
+  <path class="st0" d="M78.5,78.5L54.5,54.5"/>
+  <path class="st0" d="M128.0,58.0L128.0,24.0"/>
+  <path class="st0" d="M177.5,78.5L201.5,54.5"/>
+</svg>

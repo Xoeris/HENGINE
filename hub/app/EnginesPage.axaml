@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:HENGINE"
+             x:Class="HENGINE.EnginesPage"
+             Background="Transparent">
+  <!-- Installed HENGINE versions (like Unity Hub's Installs), in the Projects page's style. -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="30,24,30,28">
+
+      <DockPanel LastChildFill="True" Margin="0,0,0,24">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Background="#242428" CornerRadius="20" Padding="14,0" Margin="0,0,10,0" Width="230" Height="36">
+            <Grid>
+              <TextBox Name="TxtSearch" Background="Transparent" BorderThickness="0" Foreground="#F0F0F5" FontSize="12" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="26,0,0,0" PlaceholderText="Search engines" TextChanged="TxtSearch_TextChanged"/>
+              <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_search.svg" Foreground="#5A5A68" Width="15" Height="15"
+                             HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            </Grid>
+          </Border>
+          <Button Name="BtnInstall" Classes="pillYellow" Click="BtnInstall_Click">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="+  " FontSize="13"/><TextBlock Text="Install Engine"/></StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Engines" Foreground="{StaticResource TextPrimaryBrush}" FontSize="34" FontWeight="Bold"/>
+          <TextBlock Text="The HENGINE versions installed on this computer" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+      </DockPanel>
+
+      <Border Classes="dashCard">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="Installed Engines" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Name="ListCount" DockPanel.Dock="Right" HorizontalAlignment="Right" Text="" Foreground="{StaticResource TextMutedBrush}" FontSize="12" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Border Grid.Row="1" BorderBrush="#2E2E38" BorderThickness="0,0,0,1" Padding="0,0,0,10">
+            <Grid ColumnDefinitions="44,*,130,110,90,44">
+              <TextBlock Grid.Column="1" Text="Engine" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+              <TextBlock Grid.Column="2" Text="Installed" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+              <TextBlock Grid.Column="3" Text="Channel" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+              <TextBlock Grid.Column="4" Text="Size" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+            </Grid>
+          </Border>
+          <StackPanel Grid.Row="2" Name="EngineContainer">
+            <TextBlock Name="TxtNoEngines" Text="No engine is installed. Use Install Engine to add one." Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,40,0,40"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

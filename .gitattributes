@@ -1,0 +1,11 @@
+# Binary assets are stored directly in git (no LFS).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.bmp binary
+*.zip binary
+*.exe binary
+*.lib binary
+*.dll binary

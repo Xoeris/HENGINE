@@ -1,0 +1,365 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:HENGINE"
+        x:Class="HENGINE.HubWindow"
+        Title="HENGINE Hub"
+        Icon="avares://HENGINEHub/Assets/logo.ico"
+        Background="#0A0A0F"
+        Width="1280" Height="720"
+        WindowDecorations="Full"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="37.5">
+
+  <Window.Styles>
+    <!-- Active nav item: yellow left accent + tinted background (overrides the plain navButton look from App.axaml) -->
+    <Style Selector="Button.navButtonActive">
+      <Setter Property="Background" Value="#18140A"/>
+      <Setter Property="Foreground" Value="{StaticResource AccentYellowBrush}"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Margin" Value="0,2"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" CornerRadius="10" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                  BorderThickness="2,0,0,0" BorderBrush="{StaticResource AccentYellowBrush}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.navButtonActive:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#201A0C"/>
+    </Style>
+    <!-- Account button in title bar: auto width, padding, hover styling -->
+    <Style Selector="Button.titleAccount">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" CornerRadius="6" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <!-- Account popup item buttons -->
+    <Style Selector="Button.popupItem">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#CCCCCC"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.popupItem:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#2A2A38"/>
+    </Style>
+    <Style Selector="Button.popupItem:pointerover">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+
+    <!-- Accent flat yellow button for Upgrade Plan / Sign In -->
+    <Style Selector="Button.accentFlat">
+      <Setter Property="Background" Value="#FFC94A"/>
+      <Setter Property="BorderBrush" Value="#FFC94A"/>
+      <Setter Property="Foreground" Value="#1E1E1E"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.accentFlat:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="#FFD770"/>
+    </Style>
+    <Style Selector="Button.accentFlat:pressed /template/ Border#Bd">
+      <Setter Property="Background" Value="#E6B23F"/>
+    </Style>
+
+    <!-- Sidebar icons follow the button's foreground (hover / active colours) -->
+    <Style Selector="Button.navButton Path.navIcon">
+      <Setter Property="Fill" Value="{Binding $parent[Button].Foreground}"/>
+    </Style>
+
+    <!-- Menu, styled to match the dark WPF chrome instead of the Fluent default -->
+    <Style Selector="Menu">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="MenuItem">
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+    <Style Selector="MenuItem:selected">
+      <Setter Property="Background" Value="#1E1E2A"/>
+    </Style>
+    <Style Selector="MenuItem /template/ Border#PopupBorder">
+      <Setter Property="Background" Value="#1F1F1F"/>
+      <Setter Property="BorderBrush" Value="#333333"/>
+    </Style>
+  </Window.Styles>
+
+  <!-- Real window frame (extended into the client area, like the editor): the OS draws the caption buttons, resize / snap and, on
+       Windows 11, the smooth rounded corners + border (WindowCorners); the 1 px border is only for other systems (code-behind). -->
+  <Border Name="WindowOutlineBorder" Background="#0A0A0F" BorderBrush="#2E2E38" BorderThickness="0">
+  <Grid Name="RootGrid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="37.5"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="220"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- TOP MENU BAR -->
+    <!-- Same pattern as HIDE's TitleBarView: an opaque Border (so the OS-drawn caption
+         icon/title can't bleed through), a Grid with a flexible drag region and a reserved slot for
+         the OS/Avalonia-attached caption buttons, both marked WindowDecorationProperties.ElementRole
+         ="TitleBar" instead of a manual PointerPressed→BeginMoveDrag handler. -->
+    <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#0A0A0F" ZIndex="10" BorderThickness="0" Name="TopBar">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+
+          <!-- Hub branding -->
+          <StackPanel x:Name="TitleBarLogoStack" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0" IsHitTestVisible="False">
+            <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_hengine.svg" Height="18" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <TextBlock Text="HUB" Foreground="#F0F0F5" FontSize="18" FontWeight="Black" VerticalAlignment="Center"/>
+          </StackPanel>
+
+          <Menu Name="HubMenu" Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Left">
+            <MenuItem Header="_File">
+              <MenuItem Header="New Project" Click="MenuNewProject_Click"/>
+              <MenuItem Header="Open Project..." Click="MenuOpenProject_Click"/>
+              <MenuItem Name="MenuOpenRecent" Header="Open Recent" SubmenuOpened="OpenRecent_SubmenuOpened">
+                <MenuItem Header="No recent projects" IsEnabled="False"/>
+              </MenuItem>
+              <MenuItem Header="Add Existing Project..." Click="MenuAddProject_Click"/>
+              <Separator/>
+              <MenuItem Header="Exit" InputGesture="Ctrl+Shift+Q" Click="CloseButton_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+              <MenuItem Header="Preferences" Click="NavButton_Click" Tag="Settings"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+              <MenuItem Header="Projects" Click="NavButton_Click" Tag="Overview"/>
+              <MenuItem Header="Engines" Click="NavButton_Click" Tag="Engines"/>
+              <MenuItem Header="Templates" Click="NavButton_Click" Tag="Analytics"/>
+              <MenuItem Header="About" Click="NavButton_Click" Tag="About"/>
+              <Separator/>
+              <MenuItem Header="Toggle Sidebar" Click="SidebarToggle_Click"/>
+            </MenuItem>
+          </Menu>
+          <TextBlock Name="HubShellTitle" Text="Settings" IsVisible="False" Opacity="0" Foreground="#DDDDDD" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0"/>
+        </StackPanel>
+
+        <!-- Drag region: OS-native move via the TitleBar element-role hit-test (still works with
+             SystemDecorations="None" - that hint only needs ExtendClientAreaToDecorationsHint). -->
+        <Border Grid.Column="1" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar"/>
+
+        <!-- Custom-drawn caption buttons. SystemDecorations="None" means there is no OS/Avalonia-drawn
+             frame at all now (that's what was drawing the ghost icon/title behind "HUB" - it wasn't a
+             transparency bleed-through, it was this Avalonia build's own client-side decoration layer
+             rendering unconditionally whenever ExtendClientAreaToDecorationsHint was set, regardless of
+             any Border's opacity), so these are the only min/max/close buttons that exist now. -->
+        <!-- Reserved for the drawn caption buttons (min / max / close) from App.axaml -->
+        <!-- HENGINE Settings: the title-bar gear, like the editor's and HIDE's (gold while Settings is open) -->
+        <Button Name="NavSettings" Grid.Column="2" Classes="titleToggle" Margin="0,0,6,0" Click="NavButton_Click" CommandParameter="Settings" ToolTip.Tip="HENGINE Settings">
+          <local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_settings.svg" Width="18" Height="18"/>
+        </Button>
+
+        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="BtnAccount" Classes="titleAccount" Click="AccountButton_Click" ToolTip.Tip="Xoeris Account" Padding="8,4" Margin="0,0,6,0">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Border Width="22" Height="22" CornerRadius="11" Background="#FFC94A">
+                <TextBlock x:Name="TxtAccountInitial" Text="?" Foreground="#1B1B22" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock x:Name="TxtAccountName" Text="Sign In" Foreground="#CCCCCC" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Popup x:Name="AccountPopup" PlacementTarget="{Binding #BtnAccount}" Placement="Bottom" HorizontalOffset="-28"
+                 IsLightDismissEnabled="True">
+            <Border Background="#1F1F1F" BorderBrush="#333333" BorderThickness="1"
+                    CornerRadius="6" Padding="14,12" Width="260" Margin="0,4,0,0" BoxShadow="0 3 12 0 #73000000">
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+                  <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#FFC94A" VerticalAlignment="Center">
+                    <TextBlock x:Name="PopupAvatarInitial" Text="?" FontSize="16" FontWeight="Bold" Foreground="#141418" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                    <TextBlock x:Name="PopupDisplayName" Text="Guest" FontWeight="SemiBold" FontSize="13" Foreground="#ECECEC" TextTrimming="CharacterEllipsis"/>
+                    <Border Background="#252838" CornerRadius="3" Padding="5,1" HorizontalAlignment="Left" Margin="0,3,0,0">
+                      <TextBlock x:Name="PopupPlanTier" Text="Free" FontSize="10" Foreground="#FFC94A" FontWeight="Medium"/>
+                    </Border>
+                  </StackPanel>
+                </Grid>
+                <Button x:Name="BtnUpgradePlan" Content="Upgrade Plan" Classes="accentFlat" Height="28" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,8"/>
+                <Rectangle Height="1" Fill="#333333" Margin="0,2,0,6"/>
+                <Button Content="Settings" Classes="popupItem"/>
+                <Button Content="Manage Account" Classes="popupItem"/>
+                <Button Content="Theme" Classes="popupItem"/>
+                <Button Content="Check for Updates" Classes="popupItem"/>
+                <Button Content="Help Document" Classes="popupItem"/>
+                <Button Content="Contact Us" Classes="popupItem"/>
+                <Button Content="Report Issue" Classes="popupItem"/>
+                <Rectangle Height="1" Fill="#333333" Margin="0,6,0,6"/>
+                <Button x:Name="AuthActionButton" Content="Sign In" Height="26" FontSize="12" Margin="0,2,0,0" Classes="accentFlat"/>
+              </StackPanel>
+            </Border>
+          </Popup>
+
+          <Border x:Name="CaptionButtonsSpace" Width="138" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ANIMATED BLOB LAYER -->
+    <Canvas Name="BlobCanvas" Grid.Row="1" Grid.ColumnSpan="2" Background="#1B1B1F" ZIndex="0" IsHitTestVisible="False" ClipToBounds="True">
+      <Ellipse Name="Blob1" Width="500" Height="500" Canvas.Left="-120" Canvas.Top="-160">
+        <Ellipse.Fill>
+          <RadialGradientBrush>
+            <GradientStop Color="#CCFFC94A" Offset="0"/>
+            <GradientStop Color="#00FFC94A" Offset="1"/>
+          </RadialGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="100"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Name="Blob2" Width="560" Height="560" Canvas.Left="640" Canvas.Top="120">
+        <Ellipse.Fill>
+          <RadialGradientBrush>
+            <GradientStop Color="#AA3B82F6" Offset="0"/>
+            <GradientStop Color="#003B82F6" Offset="1"/>
+          </RadialGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="120"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Name="Blob3" Width="420" Height="420" Canvas.Left="-60" Canvas.Top="360">
+        <Ellipse.Fill>
+          <RadialGradientBrush>
+            <GradientStop Color="#88FFB020" Offset="0"/>
+            <GradientStop Color="#00FFB020" Offset="1"/>
+          </RadialGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="90"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Name="Blob4" Width="440" Height="440" Canvas.Left="820" Canvas.Top="-130">
+        <Ellipse.Fill>
+          <RadialGradientBrush>
+            <GradientStop Color="#776366D4" Offset="0"/>
+            <GradientStop Color="#006366D4" Offset="1"/>
+          </RadialGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="110"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Name="Blob5" Width="320" Height="320" Canvas.Left="160" Canvas.Top="180">
+        <Ellipse.Fill>
+          <RadialGradientBrush>
+            <GradientStop Color="#55FFC94A" Offset="0"/>
+            <GradientStop Color="#00FFC94A" Offset="1"/>
+          </RadialGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="75"/></Ellipse.Effect>
+      </Ellipse>
+    </Canvas>
+
+    <!-- SIDEBAR: HENGINE editor side-panel style (48px activity bar, IDE activity buttons) -->
+    <!-- Collapsible sidebar in APEX's design: hamburger, MAIN / TOOLS sections, labelled items with a gold active accent, About at the bottom -->
+    <Border Name="HubActivityBar" Grid.Row="1" Grid.Column="0" ZIndex="1" ClipToBounds="True" BorderThickness="0" Background="#D9080810">
+      <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="10,10,10,22">
+          <Button Name="NavAbout" Classes="navButton" Click="NavButton_Click" CommandParameter="About" ToolTip.Tip="About" Padding="10,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Viewbox Width="17" Height="17"><Canvas Width="24" Height="24">
+                <Path Classes="navIcon" Data="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/>
+              </Canvas></Viewbox>
+              <TextBlock Name="TxtAbout" Text="About" FontSize="13.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            </StackPanel>
+          </Button>
+        </Border>
+
+        <StackPanel VerticalAlignment="Top">
+          <StackPanel Margin="10,12,10,0">
+            <Button Classes="navButton" Click="SidebarToggle_Click" ToolTip.Tip="Toggle Sidebar" Padding="10,10">
+              <Viewbox Width="17" Height="17" HorizontalAlignment="Left"><Canvas Width="24" Height="24">
+                <Path Classes="navIcon" Data="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/>
+              </Canvas></Viewbox>
+            </Button>
+          </StackPanel>
+
+          <TextBlock Name="TxtHeaderMain" Text="M A I N" Foreground="#2E2E40" FontSize="9" FontWeight="Bold" Margin="22,16,0,6"/>
+          <StackPanel Margin="10,0">
+            <Button Name="NavOverview" Classes="navButton navButtonActive" Tag="Active" Click="NavButton_Click" CommandParameter="Overview" ToolTip.Tip="Projects" Padding="10,10">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Viewbox Width="17" Height="17"><Canvas Width="24" Height="24">
+                  <Path Classes="navIcon" Data="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"/>
+                </Canvas></Viewbox>
+                <TextBlock Name="TxtOverview" Text="Projects" FontSize="13.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button Name="NavEngines" Classes="navButton" Click="NavButton_Click" CommandParameter="Engines" ToolTip.Tip="Engines" Padding="10,10">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+<local:SvgIcon Source="avares://HENGINEHub/resources/svg/xoeris_hengine_icon.svg" Width="17" Height="17"/>
+                <TextBlock Name="TxtEngines" Text="Engines" FontSize="13.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button Name="NavAnalytics" Classes="navButton" Click="NavButton_Click" CommandParameter="Analytics" ToolTip.Tip="Templates (new)" Padding="10,10">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Viewbox Width="17" Height="17"><Canvas Width="24" Height="24">
+                  <Path Classes="navIcon" Data="M12,16L19.36,10.27L21,9L12,2L3,9L4.63,10.27M12,18.54L4.62,12.81L3,14.07L12,21.07L21,14.07L19.37,12.8L12,18.54Z"/>
+                </Canvas></Viewbox>
+                <TextBlock Name="TxtAnalytics" Text="Templates" FontSize="13.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- MAIN CONTENT -->
+    <Border Name="HubMainBorder" Grid.Row="1" Grid.Column="1" ZIndex="1" BorderThickness="1,1,0,0" Background="{StaticResource BgMainBrush}">
+      <Border.BorderBrush>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFC94A" Offset="0.0"/>
+          <GradientStop Color="#FFB020" Offset="0.05"/>
+          <GradientStop Color="#3A3A4A" Offset="0.35"/>
+          <GradientStop Color="#1E1E2A" Offset="0.6"/>
+          <GradientStop Color="#1E1E2A" Offset="1.0"/>
+        </LinearGradientBrush>
+      </Border.BorderBrush>
+
+      <Grid>
+        <local:OverviewPage      Name="PageOverview"      IsVisible="True"/>
+        <local:EnginesPage       Name="PageEngines"       IsVisible="False"/>
+        <local:AnalyticsPage     Name="PageAnalytics"     IsVisible="False"/>
+        <local:CreationSuitePage Name="PageCreationSuite" IsVisible="False"/>
+        <local:SettingsPage      Name="PageSettings"      IsVisible="False"/>
+        <local:AboutPage         Name="PageAbout"         IsVisible="False"/>
+        <local:LogsPage          Name="PageLogs"          IsVisible="False"/>
+        <local:CommandsPage      Name="PageCommands"      IsVisible="False"/>
+      </Grid>
+    </Border>
+
+  </Grid>
+  </Border>
+</Window>

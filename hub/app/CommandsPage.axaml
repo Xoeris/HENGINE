@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HENGINE.CommandsPage">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="30,24,30,28">
+      <DockPanel LastChildFill="True" Margin="0,0,0,24">
+        <Button DockPanel.Dock="Right" Classes="pillYellow" Click="RunCommandButton_Click">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="&#x25B6; "/><TextBlock Text="Run"/></StackPanel>
+        </Button>
+        <StackPanel>
+          <TextBlock Text="Commands" Foreground="{StaticResource TextPrimaryBrush}" FontSize="34" FontWeight="Bold"/>
+          <TextBlock Text="ADB and Fastboot command runner" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+      </DockPanel>
+
+      <Grid ColumnDefinitions="220,16,*">
+
+        <Border Grid.Column="0" Classes="dashCard" Padding="12">
+          <StackPanel>
+            <TextBlock Text="PRESETS" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="4,0,0,10"/>
+            <TextBlock Text="ADB" Foreground="{StaticResource TextMutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="4,0,0,4"/>
+            <Button Classes="navButton" Tag="adb devices" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="adb devices" FontSize="12" FontFamily="Consolas"/></Button>
+            <Button Classes="navButton" Tag="adb reboot" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="adb reboot" FontSize="12" FontFamily="Consolas"/></Button>
+            <Button Classes="navButton" Tag="adb reboot bootloader" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="adb reboot bootloader" FontSize="12" FontFamily="Consolas"/></Button>
+            <Button Classes="navButton" Tag="adb reboot recovery" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="adb reboot recovery" FontSize="12" FontFamily="Consolas"/></Button>
+            <Button Classes="navButton" Tag="adb shell getprop ro.build.version.release" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="adb shell getprop" FontSize="12" FontFamily="Consolas" TextWrapping="Wrap"/></Button>
+            <TextBlock Text="FASTBOOT" Foreground="{StaticResource TextMutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="4,12,0,4"/>
+            <Button Classes="navButton" Tag="fastboot devices" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="fastboot devices" FontSize="12" FontFamily="Consolas"/></Button>
+            <Button Classes="navButton" Tag="fastboot reboot" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="fastboot reboot" FontSize="12" FontFamily="Consolas"/></Button>
+            <Button Classes="navButton" Tag="fastboot flashing unlock" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="fastboot flashing unlock" FontSize="12" FontFamily="Consolas" TextWrapping="Wrap"/></Button>
+            <Button Classes="navButton" Tag="fastboot oem unlock" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="fastboot oem unlock" FontSize="12" FontFamily="Consolas"/></Button>
+            <TextBlock Text="EDL" Foreground="{StaticResource TextMutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="4,12,0,4"/>
+            <Button Classes="navButton" Tag="fastboot reboot edl" Click="PresetCommand_Click" Padding="8,8"><TextBlock Text="fastboot reboot edl" FontSize="12" FontFamily="Consolas"/></Button>
+          </StackPanel>
+        </Border>
+
+        <Grid Grid.Column="2" RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Classes="dashCard" Padding="16,12" Margin="0,0,0,16">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <TextBlock Grid.Column="0" Text="$" FontFamily="Consolas" FontSize="16" Foreground="{StaticResource AccentGreenBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <TextBox Name="CommandInputBox" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" CaretBrush="{StaticResource AccentGreenBrush}" FontFamily="Consolas" FontSize="14" VerticalAlignment="Center" Text="adb devices" KeyDown="CommandInputBox_KeyDown"/>
+              <Button Grid.Column="2" Classes="pillYellow" Padding="16,6" Click="RunCommandButton_Click">
+                <TextBlock Text="Run &#x25B6;" FontSize="12"/>
+              </Button>
+            </Grid>
+          </Border>
+
+          <Border Grid.Row="1" Classes="dashCard" Padding="0" MinHeight="320">
+            <Grid RowDefinitions="Auto,*">
+              <Border Grid.Row="0" Background="#1A1A22" CornerRadius="14,14,0,0" Padding="16,10">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Ellipse Width="10" Height="10" Fill="#FF5F57" Margin="0,0,6,0"/>
+                    <Ellipse Width="10" Height="10" Fill="#FEBC2E" Margin="0,0,6,0"/>
+                    <Ellipse Width="10" Height="10" Fill="#28C840"/>
+                  </StackPanel>
+                  <TextBlock Text="Output" Foreground="{StaticResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Classes="viewAllButton" Padding="10,4" Margin="0,0,6,0" Click="SelectAllButton_Click">
+                      <TextBlock Text="Select All" FontSize="11"/>
+                    </Button>
+                    <Button Classes="viewAllButton" Padding="10,4" Margin="0,0,6,0" Click="CopyButton_Click">
+                      <TextBlock Text="Copy" FontSize="11"/>
+                    </Button>
+                    <Button Classes="viewAllButton" Padding="10,4" Click="ClearOutputButton_Click">
+                      <TextBlock Text="Clear" FontSize="11"/>
+                    </Button>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16">
+                <TextBox Name="OutputTextBox" Background="Transparent" BorderThickness="0" Foreground="#8BCC50" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" AcceptsReturn="True" IsReadOnly="True" Text="HENGINE ready. Select a preset or type a command above.&#x0a;$ _">
+                  <TextBox.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Copy" Click="CopyButton_Click"/>
+                      <MenuItem Header="Select All" Click="SelectAllButton_Click"/>
+                      <Separator/>
+                      <MenuItem Header="Clear Output" Click="ClearOutputButton_Click"/>
+                    </ContextMenu>
+                  </TextBox.ContextMenu>
+                </TextBox>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

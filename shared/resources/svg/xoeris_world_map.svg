@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
+  <defs>
+    <style>
+      .st0 {
+        fill: none;
+        stroke: #000;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 14px;
+      }
+    </style>
+  </defs>
+  <polygon class="st0" points="32 66 92 42 164 66 224 42 224 190 164 214 92 190 32 214 32 66"/>
+  <line class="st0" x1="92" y1="42" x2="92" y2="190"/>
+  <line class="st0" x1="164" y1="66" x2="164" y2="214"/>
+</svg>

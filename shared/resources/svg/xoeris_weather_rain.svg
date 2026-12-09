@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
+  <defs>
+    <style>
+      .st0 { fill: none; stroke: #fff; stroke-width: 16px; stroke-linejoin: round; stroke-linecap: round; stroke-miterlimit: 10; }
+    </style>
+  </defs>
+  <path class="st0" d="M72,150 C40,150 24,130 28,108 C32,88 50,76 70,76 C74,52 98,32 128,32 C158,32 180,50 186,74 C214,74 232,94 228,118 C224,138 206,150 184,150 Z"/>
+  <path class="st0" d="M88,182 L76,214 M128,182 L116,214 M168,182 L156,214"/>
+</svg>

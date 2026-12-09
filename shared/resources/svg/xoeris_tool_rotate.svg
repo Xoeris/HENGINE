@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
+  <defs>
+    <style>
+      .st0 {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 18px;
+        stroke-miterlimit: 10;
+      }
+      .st1 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <path class="st0" d="M206,128A78,78 0 1 1 180,70"/>
+  <path class="st1" d="M200,36L208,100L148,84Z"/>
+</svg>
