@@ -166,6 +166,142 @@ Native mode handles Object Mode editing, Edit Mode, sculpting, weight paint, par
 objects and Grease Pencil. Some visuals are still missing in it (rain splashes and wet ground, lightning sparks and
 bloom, tornado debris among them), which is why it is not the default. The current list is in [ROADMAP.md](ROADMAP.md).
 
+## Architecture and flows
+
+The diagrams follow `hub/app/EngineLauncher.cs`, `shared/HubToken.cs`, `editor/app/Core`, and `editor/intern/engine-host`.
+
+### Processes and layers
+
+```mermaid
+flowchart TD
+    Hub["HENGINE Hub, Avalonia: projects, engine versions, templates"] -->|"starts with HENGINE_HUB_TOKEN"| Ed["HENGINE Editor, Avalonia"]
+    Ed --> Ctl["HENGINEController"]
+    Ctl -->|"stdin: one JSON line per message"| Core["HENGINECore, C++ engine host, child process"]
+    Core -->|"stdout: events and logs"| Ctl
+    Core --> HR["libHENGINERender, new renderer on HLIB.Engine"]
+    Core --> VP["libHENGINEViewport, earlier OpenGL viewport"]
+    Core --> Off["Offline renderers: Aetheris, Volcane"]
+    Core --> Scr["Script runtimes: C#, C++, Java"]
+    Core -->|"Linux: shared memory frames"| Ov["OffscreenViewport control in the Editor"]
+    Core -->|"Windows: child window"| Vh["ViewportHost in the Editor"]
+    Ed --> Ov
+    Ed --> Vh
+```
+
+### Starting the Editor from the Hub
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant H as Hub, EngineLauncher
+    participant E as Editor, HubGate
+    participant C as HENGINEController
+    participant K as HENGINECore
+    U->>H: open a project, a template or an engine version
+    H->>H: find an installed HEEditor, else a dev build
+    H->>E: start it with HENGINE_HUB_TOKEN = unixSeconds.HMAC-SHA256
+    E->>E: HENGINE_ALLOW_DIRECT=1?
+    alt not set
+        E->>E: token valid: age from -60 s to 600 s and the MAC matches
+        opt token missing or invalid
+            E-->>U: message "can only be started from HENGINE Hub", exit
+        end
+    end
+    E->>C: StartEngineAsync
+    C->>K: start the host process
+    C->>K: {"type": "ipc_hello", "protocol": 1}
+    K-->>C: protocol version
+    alt versions differ
+        C-->>E: log a mismatch, update the Editor and HENGINECore together
+    end
+```
+
+### HIPC command dispatch
+
+```mermaid
+flowchart TD
+    A["Editor action, for example move a vertex"] --> B["SendMessage: one JSON object, one line, to the host's stdin"]
+    B --> C["Host reads a line and parses the JSON"]
+    C --> D{"Handler registered for the type?"}
+    D -->|"ipc_* in a table"| E["Run it: view, scene, mode or game command"]
+    D -->|no| F["Log the unknown type"]
+    E --> G["Update scene state and the active renderer"]
+    G --> H["Emit events as JSON lines: selection_update, render_device, first_frame, viewport_ready"]
+    H --> I["Controller raises MessageReceived, the UI updates"]
+```
+
+About a hundred commands are registered, grouped as View (navigation, selection, gizmo, scene camera), Scene (meshes, materials, rig, lights, VFX, world, weather, particles), Modes (Edit, Sculpt, Grease Pencil, F12 render) and Game (play, physics, scripts).
+
+### Viewport frames on Linux
+
+```mermaid
+sequenceDiagram
+    participant E as OffscreenViewport
+    participant K as Host
+    participant R as Render thread
+    E->>K: ipc_attach_viewport with offscreen, shm path, width, height
+    K->>K: start the native renderer, or load the viewport library
+    K->>R: StartOffscreenRenderLoop
+    loop at the display refresh rate, from xrandr, HENGINE_MAX_FPS overrides
+        R->>R: size changed? resize the renderer
+        R->>R: NavStep, camera advances once per frame
+        R->>R: render into the next of 3 slots in the mapped file
+        R->>R: write width, height and a sequence number in the 32-byte header
+        E->>E: read the newest slot straight from the mapping into a WriteableBitmap
+    end
+    R-->>E: first_frame once a frame at the requested size was presented
+```
+
+The file starts with the magic `HZVP`. On Windows there is no copy: the host owns a window and the Editor re-parents it into its own.
+
+### Choosing the viewport renderer
+
+```mermaid
+flowchart TD
+    A["Viewport attach"] --> B{"HENGINE_RENDERER"}
+    B -->|native| N["Load libHENGINERender only, bind the native scene to every Editor command, legacy library never loaded"]
+    B -->|legacy| L["HENGINEViewport only"]
+    B -->|"not set: hybrid"| C["Load libHENGINERender and HENGINEViewport"]
+    C --> D{"Render library and read-only state exports present?"}
+    D -->|no| L
+    D -->|yes| E["HR_Create with a scene source reading from HENGINEViewport"]
+    E --> F["New renderer draws, 4x MSAA"]
+    E --> G["Legacy library keeps the scene and editing and draws what the new one cannot yet"]
+```
+
+### HSL shader pipeline
+
+```mermaid
+flowchart LR
+    S["HSL source: properties, attributes, varyings, vertex, fragment"] --> P["hslc front end, #ifdef variants"]
+    P --> Prof["Hardware profile check, fails at compile time"]
+    Prof --> G["GLSL ES"]
+    Prof --> V["SPIR-V, only when glslang is available at build time"]
+    Prof --> Ref["Reflection: std140 offset per material property"]
+    G --> GL["OpenGL ES backend"]
+    V --> VK["Vulkan backend"]
+    Ref --> Mat["Material sets a property by name"]
+    NG["Shader node graph in the Editor"] --> S
+```
+
+### User flows
+
+```mermaid
+flowchart LR
+    subgraph U1["Open a project"]
+        a1["Hub, Projects"] --> a2["Choose a project or a template"] --> a3["Editor opens with the scene"]
+    end
+    subgraph U2["Edit a scene"]
+        b1["Pick Object, Edit, Sculpt or Paint mode"] --> b2["Work in the viewport, Blender-style keys"] --> b3["Each action goes to the host as a HIPC command"] --> b4["Autosave, save as .hzproj"]
+    end
+    subgraph U3["Render"]
+        c1["Set up lights, materials and camera"] --> c2["F12"] --> c3["Offline path-traced render window"]
+    end
+    subgraph U4["Test without the UI"]
+        d1["python3 Tests/e5_name.py HENGINECore"] --> d2["Script sends HIPC lines to the host"] --> d3["Check the replies"]
+    end
+```
+
 ## Platform support
 
 | Platform | Engine | Editor and Hub |
