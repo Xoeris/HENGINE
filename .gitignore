@@ -104,3 +104,7 @@ publish/
 **/android/**/build/
 **/android/build/
 # <<<
+
+# Editor build output
+Editor/app/Binaries/
+Editor/app/Bridge/Binaries/
