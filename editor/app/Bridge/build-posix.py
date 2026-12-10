@@ -213,8 +213,8 @@ def build_hrender(rid: str, failed: list) -> None:
     gen = ["-G", "Ninja"] if shutil.which("ninja") else []
     r = subprocess.run([cmake, "-S", os.path.join(root, "Source"), "-B", bdir, *gen, "-DCMAKE_BUILD_TYPE=Release", "-DHENGINE_SDL=OFF"], capture_output=True, text=True)
     if r.returncode == 0:
-        r = subprocess.run([cmake, "--build", bdir, "--target", "HENGINERender"], capture_output=True, text=True)
-    lib = os.path.join(bdir, "HRender", "libHENGINERender" + ext)
+        r = subprocess.run([cmake, "--build", bdir, "--target", "HLIBEngineRendering"], capture_output=True, text=True)
+    lib = os.path.join(bdir, "hlib", "engine", "Rendering", "libHENGINERender" + ext)
     if r.returncode != 0 or not os.path.isfile(lib):
         print((r.stdout or "")[-1500:] + (r.stderr or "")[-1500:])
         failed.append(f"{rid}/libHENGINERender")
