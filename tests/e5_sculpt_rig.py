@@ -1,5 +1,5 @@
 # E5 Sculpt, Weight Paint & Skinning check: drives HENGINECore over IPC in native & hybrid modes.
-# Usage: python3 Tests/e5_sculpt_rig.py /abs/path/to/HENGINECore
+# Usage: python3 tests/e5_sculpt_rig.py /abs/path/to/HENGINECore
 import json, math, mmap, os, struct, subprocess, sys, threading, time
 
 core = sys.argv[1]

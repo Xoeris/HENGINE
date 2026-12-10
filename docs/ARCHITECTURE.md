@@ -351,7 +351,7 @@ Both are versioned (`HAPI_ABI_VERSION`, `HIPC_PROTOCOL_VERSION`) and are kept in
 
 HCORE is the foundation of HENGINE.
 
-In code this module is `Source/Core`, target `HEngineCore`, with the namespaces `HEngine::Core`, `HEngine::Memory`,
+In code this module is `source/Core`, target `HEngineCore`, with the namespaces `HEngine::Core`, `HEngine::Memory`,
 `HEngine::Threading`, `HEngine::Serialization` and `HEngine::Platform` (migrated 2026-11-30). The name HCORE below
 means that module.
 
@@ -387,7 +387,7 @@ HCORE must not depend on Vulkan, OpenGL ES, or editor-specific implementation de
 
 HHAL manages hardware-facing implementations.
 
-In code this module is `Source/RHI`, target `HEngineRHI`, with the namespace `HEngine::RHI` (migrated 2026-12-01).
+In code this module is `source/RHI`, target `HEngineRHI`, with the namespace `HEngine::RHI` (migrated 2026-12-01).
 The name HHAL below means that module.
 
 It is responsible for translating HENGINE's internal graphics operations into supported backend operations.
@@ -544,7 +544,7 @@ Decisions **[New]**:
 
 HSL is HENGINE's proprietary shader programming language.
 
-In code the compiler module is `Source/Shaders`, target `HEngineShaders`, with the namespace `HEngine::Shaders`
+In code the compiler module is `source/Shaders`, target `HEngineShaders`, with the namespace `HEngine::Shaders`
 (migrated 2026-12-01). The language itself is still called HSL and its CLI tool is `hslc`.
 
 HSL is designed and owned by Horizone.
@@ -1328,7 +1328,7 @@ All dependencies require license, platform and compatibility review.
 ```
 HENGINE/
 │
-├── Source/
+├── source/
 │   ├── HCore/
 │   ├── HAPI/
 │   ├── HSDK/
@@ -1400,9 +1400,9 @@ HENGINE/
 ├── Runtime/
 ├── SDK/
 ├── Samples/
-├── Tests/
-├── ThirdParty/
-├── Documentation/
+├── tests/
+├── thirdparty/
+├── docs/
 ├── Legacy/                    # read-only copy of the old source, kept during migration
 │
 ├── CMakeLists.txt
@@ -1672,29 +1672,29 @@ Paths are relative to the archive root `HENGINE-old/`.
 
 | Legacy path                                                                 | New location                                   | Action                               |
 | --------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------ |
-| `editor/app/` (Avalonia Editor, `HENGINE.csproj`)                            | `Source/HApps/HEditor`                          | Carry; UI preserved                  |
-| `hub/app/` (`HENGINEHub.csproj`)                                             | `Source/HApps/HHub`                             | Carry; UI preserved                  |
-| `installer/`, `uninstaller/`                                                 | `Source/HApps/HInstaller`, `HUninstaller`       | Carry                                |
-| Shared UI files the Hub links from the editor folder: `EngineSettings`, `LicenseManager`, `SliderTyping`, `RenderDevices`, `RecentProjects`, `SvgIcon`, `Glyph`, `WindowFrame`, `WindowCorners`, `HubToken`, `PanelGradient`, `XoerisDialog`, `XimeProgressBar`, `PreferencesView`, `Loc`, `Languages/*.json`, `resources/svg`, `Bridge/*.cs` | `Source/HApps/HShared` | Refactor into a real library (Rule 20) |
-| `editor/app/Core/HENGINEController.cs`                                       | `HShared` (HIPC client)                         | Carry                                |
-| `editor/app/Core/ViewportHost.cs`, `OffscreenViewport.cs`                    | `HEditor/Viewport`                              | Carry (§26.3)                        |
-| `editor/app/Bridge/*.cs` (view-models, `SceneIO*`, `EditorProject`, physics and animation data) | view-models stay in HEditor; scene and project I/O move toward `Source/HAsset` and `HWorld/HScene` | Split |
-| `editor/app/Bridge/ui_bridge_modeling_{libigl,manifold,remesh}.cpp` (113–351 lines, `HENGINEBridgeModeling`) | `Source/HGraphics/HMesh` (geometry processing) | Carry                                |
-| other `editor/app/Bridge/ui_bridge_*.cpp` (20–123 lines each)                | `Legacy/`                                       | Not audited; keep only what a gap requires |
-| `editor/app/Bridge/twod/hengine_twod.cpp` (`HENGINETwoD`)                    | `HPaint` backend                                | Carry                                |
-| `editor/intern/engine-host/`                                                 | `Source/HHost`                                  | Carry; drop Win32 emulation (§26.3)  |
-| `editor/intern/aetheris/`, `editor/intern/volcane/`                          | `Source/HOffline`                               | Merge (§9.1)                         |
-| `editor/intern/script-csharp/`, `script-cpp/`, `script-java/`                | `Source/HScript`                                | Carry (§15.1)                        |
-| `editor/intern/editor-core/`                                                 | `HScriptEditor` native text engine              | Confirm origin first                 |
+| `Editor/app/` (Avalonia Editor, `HENGINE.csproj`)                            | `source/HApps/HEditor`                          | Carry; UI preserved                  |
+| `Hub/app/` (`HENGINEHub.csproj`)                                             | `source/HApps/HHub`                             | Carry; UI preserved                  |
+| `Installer/`, `Uninstaller/`                                                 | `source/HApps/HInstaller`, `HUninstaller`       | Carry                                |
+| Shared UI files the Hub links from the editor folder: `EngineSettings`, `LicenseManager`, `SliderTyping`, `RenderDevices`, `RecentProjects`, `SvgIcon`, `Glyph`, `WindowFrame`, `WindowCorners`, `HubToken`, `PanelGradient`, `XoerisDialog`, `XimeProgressBar`, `PreferencesView`, `Loc`, `Languages/*.json`, `resources/svg`, `Bridge/*.cs` | `source/HApps/HShared` | Refactor into a real library (Rule 20) |
+| `Editor/app/Core/HENGINEController.cs`                                       | `HShared` (HIPC client)                         | Carry                                |
+| `Editor/app/Core/ViewportHost.cs`, `OffscreenViewport.cs`                    | `HEditor/Viewport`                              | Carry (§26.3)                        |
+| `Editor/app/Bridge/*.cs` (view-models, `SceneIO*`, `EditorProject`, physics and animation data) | view-models stay in HEditor; scene and project I/O move toward `source/HAsset` and `HWorld/HScene` | Split |
+| `Editor/app/Bridge/ui_bridge_modeling_{libigl,manifold,remesh}.cpp` (113–351 lines, `HENGINEBridgeModeling`) | `source/HGraphics/HMesh` (geometry processing) | Carry                                |
+| other `Editor/app/Bridge/ui_bridge_*.cpp` (20–123 lines each)                | `Legacy/`                                       | Not audited; keep only what a gap requires |
+| `Editor/app/Bridge/twod/hengine_twod.cpp` (`HENGINETwoD`)                    | `HPaint` backend                                | Carry                                |
+| `Editor/intern/engine-host/`                                                 | `source/HHost`                                  | Carry; drop Win32 emulation (§26.3)  |
+| `Editor/intern/aetheris/`, `Editor/intern/volcane/`                          | `source/HOffline`                               | Merge (§9.1)                         |
+| `Editor/intern/script-csharp/`, `script-cpp/`, `script-java/`                | `source/HScript`                                | Carry (§15.1)                        |
+| `Editor/intern/editor-core/`                                                 | `HScriptEditor` native text engine              | Confirm origin first                 |
 | `editor/source/` (CMake for `HENGINEBridge` and the `hengine_native` pybind11 module) | `Legacy/`                              | Retire: Python-era; paths are stale (`app/ui/Bridge`), C++17 |
-| `editor/intern/xesc/`, `editor/app/scripts/xesc.*`, `.md/xesc_rules.md`      | `Legacy/`                                       | Retire: Electron / Python bundle format |
-| `editor/app/sync-natives.py`, `Bridge/build-posix.py`                        | `HBUILD` scripts                                | Keep until CMake covers every native |
-| `doc/KEYBOARD_SHORTCUTS.md`, `doc/navigations/`                              | `Documentation/UserGuide`                       | Carry (§26.4)                        |
-| `.md/bugs.md`, `.md/features_to-do.md`                                       | `Documentation/Backlog`                         | Carry; fix Python references         |
+| `Editor/intern/xesc/`, `Editor/app/scripts/xesc.*`, `.md/xesc_rules.md`      | `Legacy/`                                       | Retire: Electron / Python bundle format |
+| `Editor/app/sync-natives.py`, `Bridge/build-posix.py`                        | `HBUILD` scripts                                | Keep until CMake covers every native |
+| `doc/KEYBOARD_SHORTCUTS.md`, `doc/navigations/`                              | `docs/UserGuide`                       | Carry (§26.4)                        |
+| `.md/bugs.md`, `.md/features_to-do.md`                                       | `docs/Backlog`                         | Carry; fix Python references         |
 
 # Appendix B — Avalonia UI Design Specification (normative)
 
-Values come from `hub/app/App.axaml`, `HubWindow.axaml`, `editor/app/ThreeDEditorWindow.axaml`, `XIMEStyle.cs` and the Editor's tab definitions. Where the Hub's `App.axaml` and a window's local style differ, the window's local style wins in that window.
+Values come from `Hub/app/App.axaml`, `HubWindow.axaml`, `Editor/app/ThreeDEditorWindow.axaml`, `XIMEStyle.cs` and the Editor's tab definitions. Where the Hub's `App.axaml` and a window's local style differ, the window's local style wins in that window.
 
 ## B.1 Colors
 

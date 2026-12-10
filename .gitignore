@@ -6,9 +6,9 @@ hengine/build/
 release/
 
 # Ignore installer build products but keep installer source code
-installer/bin/
-installer/obj/
-installer/*.csproj.user
+Installer/bin/
+Installer/obj/
+Installer/*.csproj.user
 
 # Ignore all external libraries under extern by default to avoid uploading 20GB+
 hengine/engine/extern/*
@@ -70,7 +70,7 @@ workstation/
 **/obj/
 **/bin/
 .idea/
-Tests/Golden/.fail-*
+tests/Golden/.fail-*
 
 # C++ engine build tree
 build/

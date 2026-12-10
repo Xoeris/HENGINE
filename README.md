@@ -76,9 +76,9 @@ the Editor includes, not as a list of verified features.
 | Production | Motion tracking, video textures, project save and load with autosave |
 | Import and export | `.hetrd`, `.hzproj`, glTF and GLB, FBX, OBJ, STL, PLY, Collada, Alembic, USD, X3D, STEP |
 
-Keyboard shortcuts and navigation follow Blender conventions, see the [user guide](Documentation/UserGuide). The
+Keyboard shortcuts and navigation follow Blender conventions, see the [user guide](docs/UserGuide). The
 interface is translated through language packs in `shared/Languages`. The Hub and the Editor contain a sign-in flow for a Xoeris
-account (`hub/app/Services/Auth`).
+account (`Hub/app/Services/Auth`).
 
 ## How the pieces fit together
 
@@ -99,16 +99,16 @@ account (`hub/app/Services/Auth`).
 
 The Editor and the engine host are separate processes on purpose. An engine crash does not take the Editor down, and the .NET runtime stays out of the engine, which is also what lets
 the engine run without a UI in tests and on Android. The price is a protocol: HIPC is deliberately plain, one JSON object per line over
-the child's standard streams, so it can be driven from a script. The `Tests/e5_*.py` checks do exactly that, with no
+the child's standard streams, so it can be driven from a script. The `tests/e5_*.py` checks do exactly that, with no
 UI at all. Pixels do not go through the protocol: on Linux the host writes the frame into shared memory and the Editor
 reads it, on Windows the host owns a child window. The Hub starts the Editor with a short-lived signed token in `HENGINE_HUB_TOKEN`, and the Editor refuses to start
 without a valid one unless `HENGINE_ALLOW_DIRECT=1` is set for development.
 
 ## The engine in HLIB
 
-`Source/` in this repository now holds only the CMake entry point and the sample program. It finds HLIB through the
+`source/` in this repository now holds only the CMake entry point and the sample program. It finds HLIB through the
 `HLIB_DIR` CMake variable (a relative path by default, `libraries/open-source/HLIB` in the Xoeris workspace) and builds
-`HLIB.Engine` from there, using the Khronos Vulkan headers vendored in `ThirdParty/`.
+`HLIB.Engine` from there, using the Khronos Vulkan headers vendored in `thirdparty/`.
 
 | Module | Role | State |
 | --- | --- | --- |
@@ -118,12 +118,12 @@ without a valid one unless `HENGINE_ALLOW_DIRECT=1` is set for development.
 | Scene (`HLIB::Engine::Scene`, `ECS`, `Components`) | Generational entity handles, sparse-set components, hierarchy, `.hscene` and `.hzproj` | Core working |
 | API (`HLIB::Engine::API`) | Application-facing C++ layer | Early |
 | Rendering | Editor viewport renderer, native scene, Edit Mode mesh code | In progress |
-| Prototype001 (`Source/Samples`) | Lit, textured scene with distance level of detail and culling | Working |
+| Prototype001 (`source/Samples`) | Lit, textured scene with distance level of detail and culling | Working |
 
 How each module works is described in the HLIB README. Two details worth knowing here: entity handles carry a 12-bit
 generation so a stale handle never aliases a new entity, and Prototype001 culls about 37 of its 225 towers per frame with
 a six-plane sphere test. Planned modules (asset pipeline, world streaming, physics, animation, audio, input and a build
-system) are specified in [ARCHITECTURE.md](Documentation/ARCHITECTURE.md).
+system) are specified in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## HSL, the shader language
 
@@ -147,7 +147,7 @@ shader EditorBackground {
 }
 ```
 
-Specification: [HSL-1.1.md](Documentation/HSL-1.1.md), written to match the compiler. In the Editor, the shader node graph
+Specification: [HSL-1.1.md](docs/HSL-1.1.md), written to match the compiler. In the Editor, the shader node graph
 generates HSL, and View, Show HSL displays it. SPIR-V output needs glslang at build time; without it only GLSL ES is
 produced.
 
@@ -168,7 +168,7 @@ bloom, tornado debris among them), which is why it is not the default. The curre
 
 ## Architecture and flows
 
-The diagrams follow `hub/app/EngineLauncher.cs`, `shared/HubToken.cs`, `editor/app/Core`, and `editor/intern/engine-host`.
+The diagrams follow `Hub/app/EngineLauncher.cs`, `shared/HubToken.cs`, `Editor/app/Core`, and `Editor/intern/engine-host`.
 
 ### Processes and layers
 
@@ -298,7 +298,7 @@ flowchart LR
         c1["Set up lights, materials and camera"] --> c2["F12"] --> c3["Offline path-traced render window"]
     end
     subgraph U4["Test without the UI"]
-        d1["python3 Tests/e5_name.py HENGINECore"] --> d2["Script sends HIPC lines to the host"] --> d3["Check the replies"]
+        d1["python3 tests/e5_name.py HENGINECore"] --> d2["Script sends HIPC lines to the host"] --> d3["Check the replies"]
     end
 ```
 
@@ -317,18 +317,18 @@ it. The Editor behaviour checks (`e5_*`), the golden screenshots, Android and Wi
 
 | Path | Contents |
 | --- | --- |
-| `hub/app` | HENGINE Hub (Avalonia) |
-| `editor/app` | HENGINE Editor (Avalonia) |
-| `editor/app/Bridge` | Native build script and third-party geometry libraries (Eigen, libigl, Manifold) |
-| `editor/intern/engine-host` | `HENGINECore`, the engine host process |
-| `editor/intern/aetheris`, `editor/intern/volcane` | Offline rendering back ends |
-| `editor/intern/script-*` | C#, C++ and Java scripting runtimes |
-| `Source/` | CMake entry point and Prototype001; the engine itself is in HLIB |
+| `Hub/app` | HENGINE Hub (Avalonia) |
+| `Editor/app` | HENGINE Editor (Avalonia) |
+| `Editor/app/Bridge` | Native build script and third-party geometry libraries (Eigen, libigl, Manifold) |
+| `Editor/intern/engine-host` | `HENGINECore`, the engine host process |
+| `Editor/intern/aetheris`, `Editor/intern/volcane` | Offline rendering back ends |
+| `Editor/intern/script-*` | C#, C++ and Java scripting runtimes |
+| `source/` | CMake entry point and Prototype001; the engine itself is in HLIB |
 | `shared/` | UI code, icons and language packs shared by the Hub and the Editor |
 | `installer`, `uninstaller` | Installer and uninstaller (Avalonia) |
-| `Tests/` | Screenshot, protocol and editor behaviour tests |
-| `ThirdParty/` | Khronos Vulkan headers, used when the system has none |
-| `Documentation/` | Architecture, shader language specification, user guide, backlog |
+| `tests/` | Screenshot, protocol and editor behaviour tests |
+| `thirdparty/` | Khronos Vulkan headers, used when the system has none |
+| `docs/` | Architecture, shader language specification, user guide, backlog |
 
 ## Building
 
@@ -338,10 +338,10 @@ for windowed engine programs. HLIB must be present next to this repository as in
 point to it. Android also needs the NDK.
 
 ```sh
-dotnet build hub/app/HENGINEHub.csproj
-dotnet build editor/app/HENGINE.csproj          # also builds the native binaries (editor/app/sync-natives.py)
+dotnet build Hub/app/HENGINEHub.csproj
+dotnet build Editor/app/HENGINE.csproj          # also builds the native binaries (Editor/app/sync-natives.py)
 
-python3 editor/app/Bridge/build-posix.py linux-x64   # only the engine host and renderer libraries
+python3 Editor/app/Bridge/build-posix.py linux-x64   # only the engine host and renderer libraries
 
 cmake -S Source -B build -G Ninja
 cmake --build build
@@ -362,8 +362,8 @@ Run the binaries over `adb` with `HENGINE_SHADER_DIR` pointing to the pushed `Sh
 ## Running
 
 ```sh
-dotnet run --project hub/app/HENGINEHub.csproj                                      # Hub, which launches the Editor
-HENGINE_ALLOW_DIRECT=1 dotnet run --project editor/app/HENGINE.csproj -- --scene   # Editor alone, development only
+dotnet run --project Hub/app/HENGINEHub.csproj                                      # Hub, which launches the Editor
+HENGINE_ALLOW_DIRECT=1 dotnet run --project Editor/app/HENGINE.csproj -- --scene   # Editor alone, development only
 
 build/Samples/Prototype001/Prototype001                                  # sample; --headless --screenshot out.ppm
 build/Tools/HShaderCompiler/hslc <file>.hsl --print glsles               # compile an HSL shader
@@ -383,9 +383,9 @@ build/Tools/HShaderCompiler/hslc <file>.hsl --print glsles               # compi
 | Test | Command | Checks |
 | --- | --- | --- |
 | Engine unit and conformance | `ctest --test-dir build` | Core, Shaders, Scene, and that Vulkan and OpenGL ES produce the same image |
-| Editor behaviour | `python3 Tests/e5_<name>.py /absolute/path/to/HENGINECore` | Drives the engine host over HIPC: editing, Edit Mode, sculpt and rig, scene camera, offline render, on-screen visuals. `HENGINE_RENDERER` selects the mode (the scripts default to `native`). |
-| Screenshots | `Tests/golden.sh` | The four Avalonia applications against reference images (needs Xvfb and ImageMagick) |
-| Protocol | `Tests/hipc_version.sh` | The Editor and the engine host agree on the HIPC version |
+| Editor behaviour | `python3 tests/e5_<name>.py /absolute/path/to/HENGINECore` | Drives the engine host over HIPC: editing, Edit Mode, sculpt and rig, scene camera, offline render, on-screen visuals. `HENGINE_RENDERER` selects the mode (the scripts default to `native`). |
+| Screenshots | `tests/golden.sh` | The four Avalonia applications against reference images (needs Xvfb and ImageMagick) |
+| Protocol | `tests/hipc_version.sh` | The Editor and the engine host agree on the HIPC version |
 
 Known baseline: `e5_edit_mode` failed once in five runs in hybrid mode, and `golden.sh` passes four screens and fails
 the uninstaller screen because it shows the install path, which differs from the reference image's.
@@ -393,14 +393,14 @@ the uninstaller screen because it shows the install path, which differs from the
 ## Not included in this repository
 
 Prebuilt native binaries, build output, the earlier retired code in `Legacy/`, signing keys and local build settings are
-not part of this tree. The Editor's native binaries are built by `editor/app/Bridge`.
+not part of this tree. The Editor's native binaries are built by `Editor/app/Bridge`.
 
 ## Documentation
 
-- [Architecture specification](Documentation/ARCHITECTURE.md): the full design, module by module
+- [Architecture specification](docs/ARCHITECTURE.md): the full design, module by module
 - [Roadmap](ROADMAP.md): what exists and what remains
-- [HSL 1.1 specification](Documentation/HSL-1.1.md)
-- [User guide](Documentation/UserGuide): keyboard shortcuts and navigation
+- [HSL 1.1 specification](docs/HSL-1.1.md)
+- [User guide](docs/UserGuide): keyboard shortcuts and navigation
 
 ## License
 

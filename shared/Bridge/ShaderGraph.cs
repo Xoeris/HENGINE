@@ -622,7 +622,7 @@ vec3 hz_bump(vec3 N, vec3 P, float h, float s) {
         }
 
         // E4: compile the node graph directly to proprietary HSL 1.1 (ARCHITECTURE §10.6).
-        // Produces a complete, self-contained HSL shader accepted by Source/HSL (hslc -> SPIR-V / GLSL ES 3.00).
+        // Produces a complete, self-contained HSL shader accepted by source/HSL (hslc -> SPIR-V / GLSL ES 3.00).
         static string HslLiteral(PortType t, float[] v) =>
             t == PortType.Float ? Lit(v[0]) : t == PortType.Shader ? "0.0" : $"float3({Lit(v[0])}, {Lit(v[1])}, {Lit(v[2])})";
 

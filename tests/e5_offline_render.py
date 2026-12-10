@@ -1,5 +1,5 @@
 # E5 F12 offline render (HOFFLINE) check, with Grease Pencil and VFX: drives ipc_render_image in native & hybrid modes.
-# Usage: python3 Tests/e5_offline_render.py /abs/path/to/HENGINECore
+# Usage: python3 tests/e5_offline_render.py /abs/path/to/HENGINECore
 import json, os, struct, subprocess, sys, threading, time
 
 core = sys.argv[1]

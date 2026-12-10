@@ -1,5 +1,5 @@
 # E5 scene, parenting, lights, sky, box-select, camera view & smooth view check.
-# Usage: python3 Tests/e5_scene_camera.py /abs/path/to/HENGINECore
+# Usage: python3 tests/e5_scene_camera.py /abs/path/to/HENGINECore
 import json, math, mmap, os, struct, subprocess, sys, threading, time
 
 core = sys.argv[1]

@@ -46,7 +46,7 @@ public partial class App : Application
         return false;
     }
 
-    // What the Hub asked for (see HubWindow / EngineLauncher in ../../hub). With nothing usable, an empty scene.
+    // What the Hub asked for (see HubWindow / EngineLauncher in ../../Hub). With nothing usable, an empty scene.
     private static void OpenFromCommandLine(string[] a)
     {
         string? arg = a.Length > 1 ? a[1] : null;

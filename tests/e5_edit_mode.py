@@ -1,5 +1,5 @@
 # E5 Edit Mode check: enter Edit Mode, check vert/edge/face counts, select modes, subdivide, extrude, transform+cancel, exit.
-# Usage: python3 Tests/e5_edit_mode.py /abs/path/to/HENGINECore
+# Usage: python3 tests/e5_edit_mode.py /abs/path/to/HENGINECore
 import json, os, subprocess, sys, threading, time
 
 core = sys.argv[1]

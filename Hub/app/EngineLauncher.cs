@@ -38,7 +38,7 @@ public static class EngineLauncher
         string? root = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(hubDir)))));
         var dev = new List<string>();
         if (Environment.GetEnvironmentVariable("HENGINE_EDITOR_PATH") is { Length: > 0 } env) dev.Add(env);
-        if (root != null && cfg.Length > 0) dev.Add(Path.Combine(root, "editor", "app", "bin", cfg, tfm, "HENGINE" + ext));
+        if (root != null && cfg.Length > 0) dev.Add(Path.Combine(root, "Editor", "app", "bin", cfg, tfm, "HENGINE" + ext));
         if (FromOutputs(hubDir, "HENGINE", "HENGINE Editor" + ext) is { } built) dev.Add(built);
         foreach (var exe in dev)
             if (File.Exists(exe) && !list.Any(e => string.Equals(e.Exe, exe, StringComparison.OrdinalIgnoreCase)))
@@ -95,11 +95,11 @@ public static class EngineLauncher
                              .OrderByDescending(d => EditorVersion(Path.GetFileName(d))).ThenByDescending(d => d, StringComparer.OrdinalIgnoreCase))
                     candidates.Add(Path.Combine(dir, "HENGINE Editor" + ext));
 
-        // <repo>/hub/app/bin/<cfg>/net8.0/  ->  <repo>/editor/app/bin/<cfg>/net8.0/
+        // <repo>/Hub/app/bin/<cfg>/net8.0/  ->  <repo>/Editor/app/bin/<cfg>/net8.0/
         string tfm = Path.GetFileName(hubDir), cfg = Path.GetFileName(Path.GetDirectoryName(hubDir) ?? "");
         string? root = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(hubDir)))));
         if (root != null && cfg.Length > 0)
-            candidates.Add(Path.Combine(root, "editor", "app", "bin", cfg, tfm, "HENGINE" + ext));
+            candidates.Add(Path.Combine(root, "Editor", "app", "bin", cfg, tfm, "HENGINE" + ext));
         if (FromOutputs(hubDir, "HENGINE", "HENGINE Editor" + ext) is { } built) candidates.Add(built);
         foreach (var c in candidates) if (File.Exists(c)) return c;
         return null;

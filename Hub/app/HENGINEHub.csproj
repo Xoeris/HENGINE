@@ -56,7 +56,7 @@
        Skip with -p:SkipEditorPublish=true. -->
   <Target Name="PublishEditor" AfterTargets="Publish" Condition="'$(SkipEditorPublish)' != 'true'">
     <PropertyGroup>
-      <_EditorProj>$(MSBuildThisFileDirectory)..\..\editor\app\HENGINE.csproj</_EditorProj>
+      <_EditorProj>$(MSBuildThisFileDirectory)..\..\Editor\app\HENGINE.csproj</_EditorProj>
       <_EditorOut>$(PublishDir)editor\HEEditor1</_EditorOut>
       <_EdRid Condition="'$(RuntimeIdentifier)' != ''">-r $(RuntimeIdentifier)</_EdRid>
       <_EdSelf Condition="'$(SelfContained)' != ''">--self-contained $(SelfContained)</_EdSelf>

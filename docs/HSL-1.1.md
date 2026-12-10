@@ -1,6 +1,6 @@
 # HSL 1.1 — Horizone Shading Language Specification
 
-Status: implemented by `Source/Shaders` (`HEngineShaders` compiler library, namespace `HEngine::Shaders`) and `hslc` (command line). ARCHITECTURE §10.
+Status: implemented by `source/Shaders` (`HEngineShaders` compiler library, namespace `HEngine::Shaders`) and `hslc` (command line). ARCHITECTURE §10.
 HSL 1.1 is a strict superset of 1.0: every 1.0 shader compiles unchanged. Additions are marked **(1.1)** and listed in §9.
 
 ## 1. Lexical structure

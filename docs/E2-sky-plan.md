@@ -1,6 +1,6 @@
 # E2 step 3 — porting the Shaded sky to HRENDER (analysis, 2026-11-28)
 
-Source: `editor/app/Bridge/viewport/viewport_sky.inc` (981 lines). The dark slate "ground" is the same sky shader below
+Source: `Editor/app/Bridge/viewport/viewport_sky.inc` (981 lines). The dark slate "ground" is the same sky shader below
 the horizon (`rd.y < 0`, Blender-fitted colours through the inverse display curve), not a mesh.
 
 ## What the legacy sky does

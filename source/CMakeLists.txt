@@ -16,7 +16,7 @@ if(NOT EXISTS "${HLIB_DIR}/CMakeLists.txt")
   message(FATAL_ERROR "HLIB not found at HLIB_DIR=${HLIB_DIR}")
 endif()
 
-set(HLIB_VULKAN_HEADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/vulkan-headers/include"
+set(HLIB_VULKAN_HEADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/vulkan-headers/include"
     CACHE PATH "Vendored Khronos Vulkan headers for HLIB.Engine" FORCE)
 set(HLIB_BUILD_CODEEDITOR OFF CACHE BOOL "" FORCE)
 

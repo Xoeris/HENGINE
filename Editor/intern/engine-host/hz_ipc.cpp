@@ -191,7 +191,7 @@ static void RegisterHandlers() {
         Emit("{\"type\": \"hzproj_loaded\", \"ok\": " + std::string(ok ? "true" : "false") + ", \"error\": " + hzjson::Quote(err) + "}");
     });
 
-    // E4: compile HSL shader source via Source/HSL
+    // E4: compile HSL shader source via source/HSL
     Register("ipc_compile_hsl", [](const Value& msg) {
         std::string hsl = msg.DataOrSelf().Str("hsl", "");
         std::string err;

@@ -1,5 +1,5 @@
 # E5 visuals check: Edit Mode overlay, sculpt brush ring, weight heatmap, snow, rain, particles, fog, lightning, Grease Pencil and VFX are visible in the frame.
-# The other e5 tests read data only. Usage: python3 Tests/e5_mode_visuals.py /abs/path/to/HENGINECore
+# The other e5 tests read data only. Usage: python3 tests/e5_mode_visuals.py /abs/path/to/HENGINECore
 import json, math, mmap, os, struct, subprocess, sys, threading, time
 
 core = sys.argv[1]

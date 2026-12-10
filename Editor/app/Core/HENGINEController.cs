@@ -83,7 +83,7 @@ namespace HENGINE.Core
         }
 
         // HIPC protocol version (ARCHITECTURE §26.5). Must equal HIPC_PROTOCOL_VERSION in intern/engine-host/hz_ipc.h
-        // (Tests/hipc_version.sh checks both sides, Rule 18).
+        // (tests/hipc_version.sh checks both sides, Rule 18).
         public const int HipcProtocolVersion = 1;
 
         // The engine's reply to ipc_hello: a mismatched engine is reported in the Console instead of failing silently.

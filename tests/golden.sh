@@ -1,8 +1,8 @@
 #!/bin/bash
 # Golden-screenshot check (plan Rule 21). Builds the four Avalonia apps (the Editor twice: legacy and HRENDER viewport), launches each on a private Xvfb display with a
-# scratch HOME (never touches the real desktop or profile), screenshots it and compares against Tests/Golden/*.png.
-#   Tests/golden.sh            compare (exit 1 if any screen differs by more than the threshold)
-#   Tests/golden.sh --update   overwrite the goldens (record the reason in the commit message)
+# scratch HOME (never touches the real desktop or profile), screenshots it and compares against tests/Golden/*.png.
+#   tests/golden.sh            compare (exit 1 if any screen differs by more than the threshold)
+#   tests/golden.sh --update   overwrite the goldens (record the reason in the commit message)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
@@ -11,7 +11,7 @@ THRESH=${GOLDEN_THRESHOLD:-0.02}   # RMSE 0..1; the viewport sky/clouds are anim
 UPDATE=0; [ "${1:-}" = "--update" ] && UPDATE=1
 trap 'rm -rf "$WORK"' EXIT
 
-for p in editor/app/HENGINE.csproj hub/app/HENGINEHub.csproj installer/HENGINE-Installer.csproj uninstaller/HENGINE-Uninstaller.csproj; do
+for p in Editor/app/HENGINE.csproj Hub/app/HENGINEHub.csproj Installer/HENGINE-Installer.csproj Uninstaller/HENGINE-Uninstaller.csproj; do
   dotnet build "$ROOT/$p" -v q -nologo >/dev/null || { echo "build failed: $p"; exit 2; }
 done
 
@@ -37,16 +37,16 @@ shot() { # name seconds cmd...
   fi
 }
 
-shot editor-scene 14 "$ROOT/editor/app/bin/Debug/net8.0/HENGINE" --scene
-HENGINE_RENDERER=hengine shot editor-scene-hengine 14 "$ROOT/editor/app/bin/Debug/net8.0/HENGINE" --scene   # E2: viewport drawn by HRENDER
-shot hub 10 "$ROOT/hub/app/bin/Debug/net8.0/HENGINEHub"
-shot installer 8 "$ROOT/installer/bin/Debug/net10.0/HENGINE-Installer"
-shot uninstaller 8 "$ROOT/uninstaller/bin/Debug/net10.0/uninstall"
+shot editor-scene 14 "$ROOT/Editor/app/bin/Debug/net8.0/HENGINE" --scene
+HENGINE_RENDERER=hengine shot editor-scene-hengine 14 "$ROOT/Editor/app/bin/Debug/net8.0/HENGINE" --scene   # E2: viewport drawn by HRENDER
+shot hub 10 "$ROOT/Hub/app/bin/Debug/net8.0/HENGINEHub"
+shot installer 8 "$ROOT/Installer/bin/Debug/net10.0/HENGINE-Installer"
+shot uninstaller 8 "$ROOT/Uninstaller/bin/Debug/net10.0/uninstall"
 
 fail=0
 for n in editor-scene editor-scene-hengine hub installer uninstaller; do
-  if [ $UPDATE = 1 ]; then cp "$WORK/$n.png" "$ROOT/Tests/Golden/$n.png"; echo "updated $n"; continue; fi
-  d=$(compare -metric RMSE "$ROOT/Tests/Golden/$n.png" "$WORK/$n.png" null: 2>&1 | sed -E 's/.*\((.*)\).*/\1/')
-  if awk "BEGIN{exit !($d <= $THRESH)}"; then echo "PASS $n ($d)"; else echo "FAIL $n ($d > $THRESH)"; cp "$WORK/$n.png" "$ROOT/Tests/Golden/.fail-$n.png"; fail=1; fi
+  if [ $UPDATE = 1 ]; then cp "$WORK/$n.png" "$ROOT/tests/Golden/$n.png"; echo "updated $n"; continue; fi
+  d=$(compare -metric RMSE "$ROOT/tests/Golden/$n.png" "$WORK/$n.png" null: 2>&1 | sed -E 's/.*\((.*)\).*/\1/')
+  if awk "BEGIN{exit !($d <= $THRESH)}"; then echo "PASS $n ($d)"; else echo "FAIL $n ($d > $THRESH)"; cp "$WORK/$n.png" "$ROOT/tests/Golden/.fail-$n.png"; fail=1; fi
 done
 exit $fail

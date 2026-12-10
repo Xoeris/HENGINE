@@ -45,8 +45,8 @@ make the Software open source, and it does not give You the right to reuse it in
    The Software contains or depends on third-party components. Each one is licensed under its own terms, which apply to
    that component only and are not changed by this agreement. Their license texts ship in the folder that holds the
    component, or in the notices file named in that folder.
-   In this repository that includes the Khronos Vulkan headers in ThirdParty, and the geometry libraries (Eigen, libigl,
-   Manifold) under editor/app/Bridge/thirdparty.
+   In this repository that includes the Khronos Vulkan headers in thirdparty, and the geometry libraries (Eigen, libigl,
+   Manifold) under Editor/app/Bridge/thirdparty.
    Nothing in this agreement limits any right You have under the license of a third-party component, including any
    right to copy, modify or redistribute that component or to obtain its source code.
 

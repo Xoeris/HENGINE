@@ -6,13 +6,13 @@ using System.Linq;
 
 namespace HENGINE;
 
-/// <summary>The Hub is its own program (HENGINE Hub, ../../hub): the engine only starts it.</summary>
+/// <summary>The Hub is its own program (HENGINE Hub, ../../Hub): the engine only starts it.</summary>
 public static class HubLauncher
 {
     public static bool Show()
     {
         string? exe = Find();
-        if (exe == null) { Console.WriteLine("[HENGINE] HENGINE Hub was not found (expected ../../hub)."); return false; }
+        if (exe == null) { Console.WriteLine("[HENGINE] HENGINE Hub was not found (expected ../../Hub)."); return false; }
         try { return Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! }) != null; }
         catch (Exception ex) { Console.WriteLine($"[HENGINE] Could not start the Hub: {ex.Message}"); return false; }
     }
@@ -30,11 +30,11 @@ public static class HubLauncher
             candidates.Add(Path.Combine(install, "hub", "HENGINE Hub" + ext));   // installed
             candidates.Add(Path.Combine(install, "HENGINE Hub" + ext));          // a Hub build: editor/ lives inside the Hub folder
         }
-        // <repo>/editor/app/bin/<cfg>/net8.0/  ->  <repo>/hub/app/bin/<cfg>/net8.0/
+        // <repo>/Editor/app/bin/<cfg>/net8.0/  ->  <repo>/Hub/app/bin/<cfg>/net8.0/
         string tfm = Path.GetFileName(dir), cfg = Path.GetFileName(Path.GetDirectoryName(dir) ?? "");
         string? root = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(dir)))));
         if (root != null && cfg.Length > 0)
-            candidates.Add(Path.Combine(root, "hub", "app", "bin", cfg, tfm, "HENGINEHub" + ext));
+            candidates.Add(Path.Combine(root, "Hub", "app", "bin", cfg, tfm, "HENGINEHub" + ext));
         if (FromOutputs(dir, "HENGINE Hub", "HENGINE Hub" + ext) is { } built) candidates.Add(built);
         foreach (var c in candidates) if (File.Exists(c)) return c;
         return null;

@@ -199,7 +199,7 @@ def targets_for(rid: str):
 
 
 def build_hrender(rid: str, failed: list) -> None:
-    """libHENGINERender (the new engine's editor viewport, E2) from Source/ through CMake, for the host RID only.
+    """libHENGINERender (the new engine's editor viewport, E2) from source/ through CMake, for the host RID only.
     Optional: without CMake or Vulkan the Editor keeps using HENGINEViewport."""
     import glob as _glob
     cmake = shutil.which("cmake") or next(iter(sorted(_glob.glob("/opt/android-sdk/cmake/*/bin/cmake"), reverse=True)), None)
@@ -211,7 +211,7 @@ def build_hrender(rid: str, failed: list) -> None:
     ext = TARGETS[rid][1]
     out = os.path.join(HERE, "Binaries", rid, "libHENGINERender" + ext)
     gen = ["-G", "Ninja"] if shutil.which("ninja") else []
-    r = subprocess.run([cmake, "-S", os.path.join(root, "Source"), "-B", bdir, *gen, "-DCMAKE_BUILD_TYPE=Release", "-DHENGINE_SDL=OFF"], capture_output=True, text=True)
+    r = subprocess.run([cmake, "-S", os.path.join(root, "source"), "-B", bdir, *gen, "-DCMAKE_BUILD_TYPE=Release", "-DHENGINE_SDL=OFF"], capture_output=True, text=True)
     if r.returncode == 0:
         r = subprocess.run([cmake, "--build", bdir, "--target", "HLIBEngineRendering"], capture_output=True, text=True)
     lib = os.path.join(bdir, "hlib", "engine", "Rendering", "libHENGINERender" + ext)

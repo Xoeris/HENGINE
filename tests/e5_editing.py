@@ -1,5 +1,5 @@
 # E5 editing check: drives HENGINECore over IPC like the Editor does (click-select, mesh upload, gizmo drag, remove, orbit).
-# Usage: python3 Tests/e5_editing.py editor/app/Bridge/Binaries/linux-x64/HENGINECore   (HENGINE_RENDERER=native by default;
+# Usage: python3 tests/e5_editing.py Editor/app/Bridge/Binaries/linux-x64/HENGINECore   (HENGINE_RENDERER=native by default;
 # HENGINE_RENDERER=hengine runs the same checks against the hybrid mode, where HENGINEViewport edits)
 import json, math, mmap, os, struct, subprocess, sys, threading, time
 
