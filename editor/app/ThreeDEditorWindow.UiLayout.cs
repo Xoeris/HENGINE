@@ -31,10 +31,10 @@ public partial class ThreeDEditorWindow
             var pos = WindowState == WindowState.Normal ? Position : _lastNormalPos;
             u.HasPosition = WindowState == WindowState.Normal || _haveNormalPos;
             u.X = pos.X; u.Y = pos.Y;
-            var side = MainLayout.ColumnDefinitions[3].Width;
+            var side = MainLayout.ColumnDefinitions[InspectorCol].Width;
             if (side.IsAbsolute) u.SidePanelWidth = side.Value;
-            var hier = RightSidePanel.RowDefinitions[0].Height;
-            if (hier.IsAbsolute) u.HierarchyHeight = hier.Value;
+            var left = MainLayout.ColumnDefinitions[LeftPanelCol].Width;
+            if (left.IsAbsolute) u.LeftPanelWidth = left.Value;
             var bottom = _bottomHidden ? _bottomRestore : BottomRow.Height;
             if (bottom.IsAbsolute) u.BottomHeight = bottom.Value;
             u.BottomHidden = _bottomHidden;
@@ -67,8 +67,9 @@ public partial class ThreeDEditorWindow
                 }
             }
             WindowState = u.Maximized ? WindowState.Maximized : WindowState.Normal;
-            if (u.SidePanelWidth >= 240) MainLayout.ColumnDefinitions[3].Width = new GridLength(u.SidePanelWidth);
-            if (u.HierarchyHeight >= 90) RightSidePanel.RowDefinitions[0].Height = new GridLength(u.HierarchyHeight);
+            if (u.SidePanelWidth >= 240) MainLayout.ColumnDefinitions[InspectorCol].Width = new GridLength(u.SidePanelWidth);
+            if (u.LeftPanelWidth >= 160) MainLayout.ColumnDefinitions[LeftPanelCol].Width = new GridLength(u.LeftPanelWidth);
+            // HierarchyHeight (older projects) no longer applies: the Hierarchy moved from above the Inspector to the left panel
             if (u.BottomHeight >= 28)
             {
                 _bottomRestore = new GridLength(u.BottomHeight);

@@ -122,7 +122,8 @@ namespace HENGINE.Engine.App.Ui.Bridge
             public int X { get; set; }
             public int Y { get; set; }
             public double SidePanelWidth { get; set; }        // the right panel (Hierarchy + Inspector)
-            public double HierarchyHeight { get; set; }       // Hierarchy above the Inspector
+            public double HierarchyHeight { get; set; }       // older layout: Hierarchy above the Inspector (no longer used)
+            public double LeftPanelWidth { get; set; }        // the left panel (Hierarchy / Assets / Scripts)
             public double BottomHeight { get; set; }          // Timeline / Console area
             public bool BottomHidden { get; set; }
             public bool ConsoleTab { get; set; }

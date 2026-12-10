@@ -428,7 +428,7 @@
     <Style Selector="Button.modeSelector:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#2A2C30"/></Style>
   </Window.Styles>
 
-  <Border Name="WindowOutlineBorder" local:PanelGradient.Enabled="True" BorderThickness="1" CornerRadius="0">
+  <Border Name="WindowOutlineBorder" local:PanelGradient.Enabled="False" BorderBrush="#2B2B2B" BorderThickness="1" CornerRadius="0">
   <Grid Name="RootGrid">
     <Grid.RowDefinitions>
       <RowDefinition Height="37.5"/>   <!-- title bar: HIDE height -->
@@ -527,20 +527,22 @@
           5  = Inspector panel (resizable, min 200px)
       -->
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="32"/>
-        <ColumnDefinition Width="*" MinWidth="300"/>
-        <ColumnDefinition Width="4"/>
-        <ColumnDefinition Width="340" MinWidth="240"/>
-        <ColumnDefinition Width="32"/>
+        <ColumnDefinition Width="32"/>                  <!-- 0 tool column -->
+        <ColumnDefinition Width="280" MinWidth="160"/>  <!-- 1 left panel: Hierarchy / Assets / Scripts (EffectCraft "Project" position) -->
+        <ColumnDefinition Width="4"/>                   <!-- 2 splitter -->
+        <ColumnDefinition Width="*" MinWidth="300"/>    <!-- 3 viewport + bottom panel -->
+        <ColumnDefinition Width="4"/>                   <!-- 4 splitter -->
+        <ColumnDefinition Width="340" MinWidth="240"/>  <!-- 5 right panel: Inspector (Properties) -->
+        <ColumnDefinition Width="32"/>                  <!-- 6 activity bar -->
       </Grid.ColumnDefinitions>
       <Grid.RowDefinitions>
         <RowDefinition Height="*" MinHeight="120"/>
         <RowDefinition Height="4"/>
-        <RowDefinition Height="150" MinHeight="28"/>
+        <RowDefinition Height="270" MinHeight="28"/>
       </Grid.RowDefinitions>
 
       <!-- VIEWPORT (LEFT), Blender layout: header row, tool strip, 3D view; timeline below; console on demand -->
-      <Grid Grid.Column="1" Name="ViewportColumn">
+      <Grid Grid.Column="3" Name="ViewportColumn">
 
         <Grid Grid.Row="0">
           <Grid.RowDefinitions>
@@ -814,11 +816,11 @@
       </Grid>
 
       <!-- SPLITTER: top | bottom area -->
-      <GridSplitter Grid.Row="1" Grid.Column="1" Classes="panelSplitterH" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="5"/>
+      <GridSplitter Grid.Row="1" Grid.Column="3" Classes="panelSplitterH" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="5"/>
 
       <!-- BOTTOM AREA: the mode's panel (Timeline / Sculpt / Animation / Node, by mode; ThreeDEditorWindow.Layouts.cs) under the
            viewport, and the Console under the Inspector all the way to the right edge. Always visible: a fixed layout, no tabs. -->
-      <Border Grid.Row="2" Grid.Column="1" Name="ModePanel" Margin="2,2,0,0" Background="#181818" local:PanelGradient.Enabled="True" local:PanelGradient.Span="1.0" BorderThickness="1,1,1,0">
+      <Border Grid.Row="2" Grid.Column="3" Name="ModePanel" Margin="4,4,0,4" Background="#1E1E1E" BorderBrush="#111111" local:PanelGradient.Enabled="False" BorderThickness="1">
         <Grid RowDefinitions="28,*">
           <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center" Spacing="2">
@@ -852,10 +854,30 @@
                    FontSize="11" FontFamily="Consolas" TextWrapping="Wrap" IsReadOnly="True" AcceptsReturn="True"/>
         </ScrollViewer>
         </Grid>
-        <DockPanel Name="BottomTimelinePage" Grid.Row="1" Margin="10,0,10,6">
+        <DockPanel Name="BottomTimelinePage" Grid.Row="1" Margin="0" Background="#1E1E1E">
           <!-- Playback controls centred and 25% larger; frame / range fields sit on the left. -->
-          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,*">
-          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="3">
+          <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" ItemSpacing="0" Margin="12,6,10,6">
+          <!-- layer-row timeline header: big timecode + fps, search, transport, frame / range -->
+          <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+            <TextBlock Name="TxtTimelineTimecode" Text="00:00.00 / 00:10.00" Foreground="#4C9AFF" FontFamily="monospace" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Name="TxtTimelineFps" Text="24 fps" Foreground="#7A7A82" FontSize="10"/>
+          </StackPanel>
+          <Border Grid.Column="1" Width="130" Height="24" CornerRadius="12" Background="#171717" BorderBrush="#333333" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
+            <DockPanel Margin="10,0,6,0">
+              <local:SvgIcon DockPanel.Dock="Left" Source="avares://HENGINE/resources/svg/xoeris_search.svg" Width="12" Height="12" Foreground="#7A7A82" Margin="0,0,4,0" VerticalAlignment="Center"/>
+              <TextBox Name="TimelineSearch" PlaceholderText="Search" FontSize="11" Foreground="White" Background="Transparent" BorderThickness="0" Padding="2,0" MinHeight="20" Height="20" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="4" Margin="0,0,12,0">
+            <TextBlock Text="FRAME" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
+            <NumericUpDown Name="NumFrame" Minimum="-100000" Maximum="100000" Value="1" Increment="1" FormatString="0" Width="44" MinWidth="44" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumFrame_ValueChanged"/>
+            <TextBlock Text="START" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
+            <NumericUpDown Name="NumFrameStart" Minimum="-100000" Maximum="100000" Value="1" Increment="1" FormatString="0" Width="44" MinWidth="44" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumRange_ValueChanged"/>
+            <TextBlock Text="END" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
+            <NumericUpDown Name="NumFrameEnd" Minimum="-100000" Maximum="100000" Value="250" Increment="1" FormatString="0" Width="44" MinWidth="44" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumRange_ValueChanged"/>
+            <ComboBox Name="ComboFps" FontSize="9" Width="58" MinWidth="58" Height="21" MinHeight="21" Padding="8,0,4,0" VerticalContentAlignment="Center" ToolTip.Tip="Frame rate (fps)" SelectionChanged="ComboFps_SelectionChanged"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Spacing="3" Margin="0,0,16,0">
             <Button Classes="winChromeButton" Width="33" Height="28" ToolTip.Tip="Jump to start (Shift+Left)" Click="BtnJumpStart_Click">
               <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_skip_back.svg" Width="13" Height="13" Foreground="#C8C8D8"/>
             </Button>
@@ -882,19 +904,28 @@
             </Button>
             <Button FontSize="12.5" Height="28" Padding="8,3" Click="BtnDeleteKey_Click" ToolTip.Tip="Delete keyframe at the current frame (Alt+I)"><local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_key_empty.svg" Width="12" Height="12"/></Button>
           </StackPanel>
-          <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Spacing="6">
-            <TextBlock Text="FRAME" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
-            <NumericUpDown Name="NumFrame" Minimum="-100000" Maximum="100000" Value="1" Increment="1" FormatString="0" Width="54" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumFrame_ValueChanged"/>
-          </StackPanel>
-<StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="6">
-            <TextBlock Text="START" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
-            <NumericUpDown Name="NumFrameStart" Minimum="-100000" Maximum="100000" Value="1" Increment="1" FormatString="0" Width="48" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumRange_ValueChanged"/>
-            <TextBlock Text="END" Foreground="{StaticResource TextSecondaryBrush}" FontSize="7" FontWeight="Bold" VerticalAlignment="Center"/>
-            <NumericUpDown Name="NumFrameEnd" Minimum="-100000" Maximum="100000" Value="250" Increment="1" FormatString="0" Width="48" Height="21" MinHeight="21" FontSize="9" ShowButtonSpinner="False" TextAlignment="Center" HorizontalContentAlignment="Center" ValueChanged="NumRange_ValueChanged"/>
-            <ComboBox Name="ComboFps" FontSize="9" Width="64" Height="21" MinHeight="21" Padding="8,0,4,0" VerticalContentAlignment="Center" ToolTip.Tip="Frame rate (fps)" SelectionChanged="ComboFps_SelectionChanged"/>
-          </StackPanel>
+          </WrapPanel>
+          <Border DockPanel.Dock="Bottom" Height="22" Background="#1B1B1B">
+            <DockPanel Margin="12,0" LastChildFill="False">
+              <TextBlock DockPanel.Dock="Right" Text="Frame Render Time" Foreground="#8E8E96" FontSize="10" VerticalAlignment="Center"/>
+              <TextBlock DockPanel.Dock="Left" Text="Toggle Switches / Modes" Foreground="#9A9AA2" FontSize="10" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <Grid ColumnDefinitions="240,*">
+            <!-- layer list: one row per scene layer, lined up with AnimTimeline's rows (RulerH / RowH = 26) -->
+            <Grid Grid.Column="0" RowDefinitions="26,*" ClipToBounds="True">
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="12,0,0,0" VerticalAlignment="Center">
+                <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_eye.svg" Width="12" Height="12" Foreground="#9A9AA2"/>
+                <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_lock.svg" Width="12" Height="12" Foreground="#9A9AA2"/>
+                <TextBlock Text="#" Foreground="#9A9AA2" FontSize="11" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                <TextBlock Text="Layer Name" Foreground="#9A9AA2" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"/>
+              </StackPanel>
+              <Canvas Grid.Row="1" Name="TimelineLayerViewport" Background="Transparent" ClipToBounds="True">
+                <StackPanel Name="TimelineLayerList" Width="240"/>
+              </Canvas>
+            </Grid>
+            <local:TimelineControl Grid.Column="1" Name="AnimTimeline"/>
           </Grid>
-          <local:TimelineControl Name="AnimTimeline" Margin="0,6,0,0"/>
         </DockPanel>
 
         <!-- SCULPT (Blender's Sculpt Mode header + brush shelf; ThreeDEditorWindow.BottomPanel.cs / Sculpt code) -->
@@ -973,7 +1004,7 @@
       <!-- CONSOLE (always on) -->
 
       <!-- SPLITTER: Viewport | Inspector (and Mode panel | Console below) -->
-      <GridSplitter Grid.Column="2" Grid.RowSpan="3" Classes="panelSplitterV"
+      <GridSplitter Grid.Column="4" Grid.RowSpan="3" Classes="panelSplitterV"
                     ResizeBehavior="PreviousAndNext"
                     ShowsPreview="False"
                     ZIndex="6"/>
@@ -1013,15 +1044,8 @@
       </Border>
 
       <!-- RIGHT SIDE PANEL: Hierarchy over Inspector (inside gold gradient border, like HIDE's SidebarContainer) -->
-      <Border Grid.Column="3" Grid.RowSpan="3" ClipToBounds="True" Background="#181818" local:PanelGradient.Enabled="True" local:PanelGradient.Span="1.0" BorderThickness="1,1,1,0" Margin="2,2,2,0">
-      <Grid Name="RightSidePanel" Background="#181818">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="230" MinHeight="90"/>
-          <RowDefinition Height="4"/>
-          <RowDefinition Height="*" MinHeight="160"/>
-          <RowDefinition Height="0"/>   <!-- Grease Pencil splitter + panel: opened below the Inspector while Grease Pencil is active -->
-          <RowDefinition Height="0"/>
-        </Grid.RowDefinitions>
+      <!-- LEFT SIDE PANEL: Hierarchy / Assets / Scripts (EffectCraft layout: project panel on the left) -->
+      <Border Name="LeftSidePanel" Grid.Column="1" Grid.RowSpan="3" ClipToBounds="True" Background="#1E1E1E" BorderBrush="#111111" BorderThickness="1" Margin="4,4,0,4">
         <Border Grid.Row="0" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0">
               <Grid>
                 <!-- HIERARCHY view (activity bar: Hierarchy icon) -->
@@ -1158,7 +1182,17 @@
                 </Grid>
               </Grid>
             </Border>
-        <GridSplitter Grid.Row="1" Classes="panelSplitterH" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="5"/>
+      </Border>
+      <GridSplitter Grid.Column="2" Grid.RowSpan="3" Classes="panelSplitterV" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="6"/>
+      <Border Grid.Column="5" Grid.RowSpan="3" ClipToBounds="True" Background="#1E1E1E" BorderBrush="#111111" local:PanelGradient.Enabled="False" BorderThickness="1" Margin="4,4,4,4">
+      <Grid Name="RightSidePanel" Background="#181818">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="0"/>   <!-- was the Hierarchy; it now lives in LeftSidePanel. Row indices kept for Grease Pencil (rows 3, 4). -->
+          <RowDefinition Height="0"/>
+          <RowDefinition Height="*" MinHeight="160"/>
+          <RowDefinition Height="0"/>   <!-- Grease Pencil splitter + panel: opened below the Inspector while Grease Pencil is active -->
+          <RowDefinition Height="0"/>
+        </Grid.RowDefinitions>
         <Border Grid.Row="2" Name="InspectorPanel" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0">
               <Grid>
                 <Grid.RowDefinitions>
@@ -1748,7 +1782,7 @@
       </Border>
 
       <!-- RIGHT ACTIVITY BAR: workspaces + property tabs (HIDE RightSidebar style, accent on the right) -->
-      <Border Name="RightActivityBar" Grid.Column="4" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="1,0,0,0">
+      <Border Name="RightActivityBar" Grid.Column="6" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="1,0,0,0">
         <DockPanel LastChildFill="False">
           <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,4,0,0">
           <Button Name="NavScene" Classes="activity right" Tag="Active" ToolTip.Tip="Hierarchy / Assets" Click="SideView_Click" CommandParameter="scene">

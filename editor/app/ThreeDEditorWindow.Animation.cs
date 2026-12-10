@@ -12,7 +12,8 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using HENGINE.Engine.App.Ui.Bridge;
+using HENGINE.Engine.App.Ui.Bridge;
+
 using HENGINE.Core;
 
 namespace HENGINE;
@@ -42,6 +43,7 @@ public partial class ThreeDEditorWindow
     {
         if (AnimTimeline == null) return;
         AnimTimeline.FrameChanged += f => SetFrame(f);
+        InitTimelineLayers();
         AnimTimeline.KeysMoved += (frames, delta) =>
         {
             if (GetSelectedEntityId() is not { Length: > 0 } id) return;
@@ -66,6 +68,7 @@ public partial class ThreeDEditorWindow
         {
             if (NumFrame != null) NumFrame.Value = (decimal)Math.Round(f);
             AnimTimeline?.SetFrame(f);
+            UpdateTimelineTimecode(f);
         }
         finally { _syncingAnimUi = false; }
         if (!fromPlayback) _graphWindow?.Refresh();
@@ -142,6 +145,7 @@ public partial class ThreeDEditorWindow
             if (ComboFps != null) ComboFps.SelectedItem = ((int)Math.Round(_anim.Fps)).ToString();
             string id = GetSelectedEntityId();
             AnimTimeline?.SetState(_anim.FrameStart, _anim.FrameEnd, _anim.Frame, id.Length > 0 ? _anim.KeyFrames(id) : Enumerable.Empty<float>(), fitView);
+            RefreshTimelineLayers();
         }
         finally { _syncingAnimUi = false; }
         _graphWindow?.Refresh();

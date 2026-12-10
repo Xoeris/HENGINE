@@ -22,13 +22,18 @@ public partial class ThreeDEditorWindow
     private bool _prefsClosing;
     private double[]? _prefsSnap;
     private double _prefsMinRight;
+    private double _prefsMinLeft;
     private int _prefsToken;
     private const int ShellMs = 260;
 
     private bool IsPrefsOpen => PrefsShellHost.IsVisible && !_prefsClosing;
 
-    // columns of MainLayout that fold away: left bar, splitter, right panel, right bar (1 = the viewport keeps its star width)
-    private ColumnDefinition[] PrefsCols => new[] { 0, 2, 3, 4 }.Select(i => MainLayout.ColumnDefinitions[i]).ToArray();
+    // MainLayout columns (EffectCraft layout): tools | left panel | splitter | viewport | splitter | Inspector | activity bar
+    private const int LeftPanelCol = 1;
+    private const int InspectorCol = 5;
+
+    // columns of MainLayout that fold away: everything except the viewport (3), which keeps its star width
+    private ColumnDefinition[] PrefsCols => new[] { 0, 1, 2, 4, 5, 6 }.Select(i => MainLayout.ColumnDefinitions[i]).ToArray();
 
     private void InitPreferences()
     {
@@ -240,9 +245,11 @@ public partial class ThreeDEditorWindow
             if (_prefsSnap == null)
             {
                 _prefsSnap = cols.Select(c => c.Width.IsAbsolute ? c.Width.Value : c.ActualWidth).ToArray();
-                _prefsMinRight = MainLayout.ColumnDefinitions[3].MinWidth;
+                _prefsMinRight = MainLayout.ColumnDefinitions[InspectorCol].MinWidth;
+                _prefsMinLeft = MainLayout.ColumnDefinitions[LeftPanelCol].MinWidth;
             }
-            MainLayout.ColumnDefinitions[3].MinWidth = 0;   // its limit would stop the fold partway
+            MainLayout.ColumnDefinitions[InspectorCol].MinWidth = 0;   // their limits would stop the fold partway
+            MainLayout.ColumnDefinitions[LeftPanelCol].MinWidth = 0;
             MainLayout.IsHitTestVisible = false;
             for (int i = 0; i < cols.Length; i++)
             {
@@ -265,7 +272,8 @@ public partial class ThreeDEditorWindow
             if (token != _prefsToken) return;   // opened again meanwhile
             CancelAnimations("s:");
             for (int i = 0; i < cols.Length; i++) cols[i].Width = new GridLength(snap[i]);
-            MainLayout.ColumnDefinitions[3].MinWidth = _prefsMinRight;
+            MainLayout.ColumnDefinitions[InspectorCol].MinWidth = _prefsMinRight;
+            MainLayout.ColumnDefinitions[LeftPanelCol].MinWidth = _prefsMinLeft;
             MainLayout.Opacity = 1; MainLayout.IsHitTestVisible = true;
             _prefsSnap = null;
             ShowNativeViews();     // the native views come back once the layout has settled

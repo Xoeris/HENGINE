@@ -1252,6 +1252,10 @@ public partial class ThreeDEditorWindow : Window
 			_controller.SendMessage($"{{\"type\": \"ipc_viewport_key\", \"vk\": {value}}}");
 			e.Handled = true;
 		}
+		else if (flag2 && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+		{
+			return;   // typing in a text field: the tool shortcuts below must not eat G, Q, R, S, X, Y, Z
+		}
 		else if (e.Key == Key.G)
 		{
 			if (RadTranslate != null)
@@ -1536,6 +1540,7 @@ public partial class ThreeDEditorWindow : Window
 		RebuildSceneRoots();
 		DecorateHierarchyRows();
 		ApplyEntityVisibility();
+		RefreshTimelineLayers();
 		RebuildScriptTargets();
 		RebuildScriptAttachUi();
 	}
