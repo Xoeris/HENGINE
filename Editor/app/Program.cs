@@ -28,7 +28,9 @@ sealed class Program
 
     public static AppBuilder BuildAvaloniaApp()
     {
-        var builder = AppBuilder.Configure<App>().UsePlatformDetect();
+        var builder = AppBuilder.Configure<App>().UsePlatformDetect()
+            // WM_CLASS matches the Name of hengine.desktop, so docks and taskbars show Hub and Editor as one HENGINE
+            .With(new X11PlatformOptions { WmClass = "HENGINE" });
         // X11 (XWayland under a Wayland session) by default: Avalonia's Wayland backend paces animation frames at ~10 Hz,
         // so the viewport showed ~10 of the engine's 60+ frames/s; through XWayland it shows all of them (measured).
         // HENGINE_UI_BACKEND=wayland opts back in; with no X display at all, Wayland is the only choice.

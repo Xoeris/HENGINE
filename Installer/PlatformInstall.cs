@@ -146,7 +146,7 @@ internal static class PlatformInstall
         string? icon = Directory.EnumerateFiles(targetDir, "*.png", SearchOption.TopDirectoryOnly).FirstOrDefault()
             ?? Directory.EnumerateFiles(targetDir, "*.svg", SearchOption.TopDirectoryOnly).FirstOrDefault();
         string entry =
-            "[Desktop Entry]\nType=Application\nName=HENGINE\nComment=HENGINE Hub\n" +
+            "[Desktop Entry]\nType=Application\nName=HENGINE\nComment=HENGINE Hub\nStartupWMClass=HENGINE Hub\n" +
             "Exec=\"" + exe + "\" %F\nPath=" + Path.GetDirectoryName(exe) + "\nTerminal=false\nCategories=Graphics;3DGraphics;Development;\n" +
             (icon != null ? "Icon=" + icon + "\n" : "");
 
