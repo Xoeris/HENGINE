@@ -437,6 +437,7 @@ public sealed class PreferencesView : UserControl
 
     private List<Control> InterfaceRows() => new()
     {
+        Row("Blur style", "Material of menus, popups and dialogs.", Xoeris.Shared.GlassBlur.Picker()),
         LanguageRow(),
         BoolRow("Console auto-scroll", "Keep the console scrolled to the newest line.", EngineSettings.LogAutoScroll, true),
         new Xoeris.Shared.DpiSettingsSection(),
