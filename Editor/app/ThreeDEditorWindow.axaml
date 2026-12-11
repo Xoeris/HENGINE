@@ -522,7 +522,7 @@
           0  = Sidebar Icons (fixed 48px)
           1  = Hierarchy panel (resizable, min 160px)
           2  = Splitter between Hierarchy and Viewport
-          3  = Viewport + Terminal area (takes remaining space)
+          3  = Viewport (takes remaining space); the bottom panel row spans all columns
           4  = Splitter between Viewport and Inspector
           5  = Inspector panel (resizable, min 200px)
       -->
@@ -530,7 +530,7 @@
         <ColumnDefinition Width="32"/>                  <!-- 0 tool column -->
         <ColumnDefinition Width="280" MinWidth="160"/>  <!-- 1 left panel: Hierarchy / Assets / Scripts (EffectCraft "Project" position) -->
         <ColumnDefinition Width="4"/>                   <!-- 2 splitter -->
-        <ColumnDefinition Width="*" MinWidth="300"/>    <!-- 3 viewport + bottom panel -->
+        <ColumnDefinition Width="*" MinWidth="300"/>    <!-- 3 viewport -->
         <ColumnDefinition Width="4"/>                   <!-- 4 splitter -->
         <ColumnDefinition Width="340" MinWidth="240"/>  <!-- 5 right panel: Inspector (Properties) -->
         <ColumnDefinition Width="32"/>                  <!-- 6 activity bar -->
@@ -816,11 +816,11 @@
       </Grid>
 
       <!-- SPLITTER: top | bottom area -->
-      <GridSplitter Grid.Row="1" Grid.Column="3" Classes="panelSplitterH" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="5"/>
+      <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="7" Classes="panelSplitterH" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="5"/>
 
       <!-- BOTTOM AREA: the mode's panel (Timeline / Sculpt / Animation / Node, by mode; ThreeDEditorWindow.Layouts.cs) under the
            viewport, and the Console under the Inspector all the way to the right edge. Always visible: a fixed layout, no tabs. -->
-      <Border Grid.Row="2" Grid.Column="3" Name="ModePanel" Margin="4,4,0,4" Background="#1E1E1E" BorderBrush="#111111" local:PanelGradient.Enabled="False" BorderThickness="1">
+      <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="7" Name="ModePanel" Margin="4" Background="#1E1E1E" BorderBrush="#111111" local:PanelGradient.Enabled="False" BorderThickness="1">
         <Grid RowDefinitions="28,*">
           <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center" Spacing="2">
@@ -1003,14 +1003,14 @@
 
       <!-- CONSOLE (always on) -->
 
-      <!-- SPLITTER: Viewport | Inspector (and Mode panel | Console below) -->
-      <GridSplitter Grid.Column="4" Grid.RowSpan="3" Classes="panelSplitterV"
+      <!-- SPLITTER: Viewport | Inspector. Everything above stays in row 0: the Timeline / Console panel spans the full window width. -->
+      <GridSplitter Grid.Column="4" Classes="panelSplitterV"
                     ResizeBehavior="PreviousAndNext"
                     ShowsPreview="False"
                     ZIndex="6"/>
 
       <!-- LEFT ACTIVITY BAR: tools (HIDE LeftSidebar style) -->
-      <Border Name="LeftActivityBar" Grid.Column="0" Grid.RowSpan="3" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0,0,1,0">
+      <Border Name="LeftActivityBar" Grid.Column="0" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0,0,1,0">
         <StackPanel Margin="0,4,0,0" Spacing="4">
                 <RadioButton Name="RadSelect" Classes="activity" GroupName="GizmoToolGroup" IsChecked="True" IsCheckedChanged="GizmoMode_CheckedChanged" ToolTip.Tip="Select (W)">
                   <local:SvgIcon Source="avares://HENGINE/resources/svg/xoeris_tool_select.svg" Width="16" Height="16"/>
@@ -1045,7 +1045,7 @@
 
       <!-- RIGHT SIDE PANEL: Hierarchy over Inspector (inside gold gradient border, like HIDE's SidebarContainer) -->
       <!-- LEFT SIDE PANEL: Hierarchy / Assets / Scripts (EffectCraft layout: project panel on the left) -->
-      <Border Name="LeftSidePanel" Grid.Column="1" Grid.RowSpan="3" ClipToBounds="True" Background="#1E1E1E" BorderBrush="#111111" BorderThickness="1" Margin="4,4,0,4">
+      <Border Name="LeftSidePanel" Grid.Column="1" ClipToBounds="True" Background="#1E1E1E" BorderBrush="#111111" BorderThickness="1" Margin="4,4,0,4">
         <Border Grid.Row="0" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0">
               <Grid>
                 <!-- HIERARCHY view (activity bar: Hierarchy icon) -->
@@ -1183,8 +1183,8 @@
               </Grid>
             </Border>
       </Border>
-      <GridSplitter Grid.Column="2" Grid.RowSpan="3" Classes="panelSplitterV" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="6"/>
-      <Border Grid.Column="5" Grid.RowSpan="3" ClipToBounds="True" Background="#1E1E1E" BorderBrush="#111111" local:PanelGradient.Enabled="False" BorderThickness="1" Margin="4,4,4,4">
+      <GridSplitter Grid.Column="2" Classes="panelSplitterV" ResizeBehavior="PreviousAndNext" ShowsPreview="False" ZIndex="6"/>
+      <Border Grid.Column="5" ClipToBounds="True" Background="#1E1E1E" BorderBrush="#111111" local:PanelGradient.Enabled="False" BorderThickness="1" Margin="4,4,4,4">
       <Grid Name="RightSidePanel" Background="#181818">
         <Grid.RowDefinitions>
           <RowDefinition Height="0"/>   <!-- was the Hierarchy; it now lives in LeftSidePanel. Row indices kept for Grease Pencil (rows 3, 4). -->
